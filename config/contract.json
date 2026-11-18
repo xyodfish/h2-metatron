@@ -80,7 +80,16 @@
   "world_model_candidate": {
     "path": "experiments/h2_anybody_v1/runs/h2_anybody_stage2_aligned_world_model_2k_seed42/world_model_002000.pt",
     "sha256": "efbcfa9e89b3dea19179e2f3f6805e2b6bf5db8ee835deb40fb7fee78f4eb9ee",
-    "status": "not_enabled_until_metatron_distribution_and_gradient_fidelity_gates_pass"
+    "status": "rejected_for_direct_metatron_use_distribution_gate_failed"
+  },
+  "world_model_acceleration": {
+    "path_relative_to_h2_metatron": "artifacts/p4/metatron_world_model_v1/world_model_001900.pt",
+    "sha256": "4a8237702b5fd72a08409203407c8e4aea087546eb221408740f8b2e6541960c",
+    "status": "qualified_for_real_anchored_imagination",
+    "real_anchor_steps": 1,
+    "maximum_imagined_steps": 4,
+    "validation_backend": "real_mjlab_only",
+    "independent_gate": "artifacts/p4/metatron_world_model_v1/gate_seed43.json"
   },
   "required_training_gates": [
     "asset_audit_passed",

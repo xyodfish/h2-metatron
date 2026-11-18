@@ -35,3 +35,6 @@ def test_supervised_update_runs_two_mini_epochs() -> None:
     assert metrics.optimizer_steps == 4
     assert metrics.total_loss > 0
     assert metrics.gradient_norm > 0
+    assert metrics.forward_seconds == 0
+    assert metrics.backward_seconds == 0
+    assert metrics.optimizer_seconds == 0

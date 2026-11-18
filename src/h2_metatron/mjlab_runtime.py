@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import time
 from typing import Any
 
 import torch
@@ -327,7 +328,13 @@ class H2MetatronMJLabRuntime:
         return torch.cat((history[:, 1:], value[:, None]), dim=1)
 
     @torch.no_grad()
-    def collect_step(self) -> tuple[TrainingBatch, dict[str, float]]:
+    def _collect_step(
+        self, *, profile_timing: bool = False, capture_transition: bool = False
+    ) -> tuple[TrainingBatch, dict[str, float], dict[str, Tensor] | None]:
+        if profile_timing:
+            torch.cuda.synchronize(self.device)
+
+        teacher_started = time.perf_counter()
         state = self.env.state()
         teacher_observation = self.mdp.add_noise(self.env.observation(state))
         snapshot = self._sensor_snapshot(state, teacher_observation)
@@ -341,6 +348,11 @@ class H2MetatronMJLabRuntime:
         )
         teacher_goal = self.motion.goal(self.env.f, self.teacher_goal_frames)
         teacher_raw_action = self.teacher(self.teacher_history, teacher_goal)
+        if profile_timing:
+            torch.cuda.synchronize(self.device)
+
+        teacher_seconds = time.perf_counter() - teacher_started
+        student_started = time.perf_counter()
 
         body_position, body_rotation, body_velocity, body_angular_velocity = (
             self.kinematics.forward(*state[:6])
@@ -385,6 +397,11 @@ class H2MetatronMJLabRuntime:
         if outputs.privileged_action is None or outputs.privileged_solution_features is None:
             raise RuntimeError("posterior rollout did not produce privileged outputs")
 
+        if profile_timing:
+            torch.cuda.synchronize(self.device)
+
+        student_seconds = time.perf_counter() - student_started
+
         batch = TrainingBatch(
             prior=inputs.prior,
             posterior=inputs.posterior,
@@ -427,7 +444,15 @@ class H2MetatronMJLabRuntime:
         _, expected_qdes = self.action_contract.target_with_clamp(
             execution_action, calibration
         )
+        if profile_timing:
+            torch.cuda.synchronize(self.device)
+
+        simulation_started = time.perf_counter()
         transition = self.env.step(execution_action)
+        if profile_timing:
+            torch.cuda.synchronize(self.device)
+
+        simulation_seconds = time.perf_counter() - simulation_started
         qdes_error = (transition["qdes"] - expected_qdes).abs().max()
         if not torch.isfinite(teacher_raw_action).all():
             raise FloatingPointError("Teacher produced a non-finite raw action")
@@ -448,8 +473,52 @@ class H2MetatronMJLabRuntime:
             "qdes_parity_max_abs": float(qdes_error),
             "teacher_raw_abs_max": float(teacher_raw_action.abs().max()),
             "student_raw_abs_max": float(outputs.privileged_action.abs().max()),
+            "teacher_seconds": teacher_seconds if profile_timing else 0.0,
+            "student_input_and_forward_seconds": (
+                student_seconds if profile_timing else 0.0
+            ),
+            "simulation_seconds": simulation_seconds if profile_timing else 0.0,
         }
+        captured = None
+        if capture_transition:
+            captured = {
+                key: transition[key].clone()
+                for key in (
+                    "s",
+                    "s1",
+                    "a",
+                    "a_prev",
+                    "f",
+                    "xi",
+                    "term",
+                    "done",
+                    "qdes",
+                )
+            }
+            captured["teacher_history"] = self.teacher_history.clone()
+            captured["teacher_goal"] = teacher_goal.clone()
+            captured["teacher_raw_action"] = teacher_raw_action.clone()
+
+        return batch, metrics, captured
+
+    def collect_step(
+        self, *, profile_timing: bool = False
+    ) -> tuple[TrainingBatch, dict[str, float]]:
+        batch, metrics, _ = self._collect_step(profile_timing=profile_timing)
         return batch, metrics
+
+    def collect_step_with_transition(
+        self, *, profile_timing: bool = False
+    ) -> tuple[TrainingBatch, dict[str, float], dict[str, Tensor]]:
+        """Collect one step and expose the exact physical transition for WM gates."""
+        batch, metrics, transition = self._collect_step(
+            profile_timing=profile_timing,
+            capture_transition=True,
+        )
+        if transition is None:
+            raise RuntimeError("physical transition capture unexpectedly missing")
+
+        return batch, metrics, transition
 
     @torch.no_grad()
     def verify_teacher_replay_alignment(self, clip: int = 0) -> dict[str, float]:

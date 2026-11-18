@@ -74,9 +74,13 @@
 与原SuperMimic trainer一致，MJLab物理世界在进程重启时重建，而不是序列化GPU仿真内存。
 正式run selector、周期checkpoint和监督进程在P4定标后接入P5入口。
 
-## P4：容量定标（当前）
+## P4：容量与加速定标（完成）
 
-依次测量256、512、1024和2048环境的显存、simulation FPS、samples/s、每update时间及各阶段耗时，选择稳定且保留安全显存的最大吞吐配置。
+已测量256、512、1024和2048环境。正式候选为1024环境、32步、minibatch 1024、
+BF16、fused Adam及默认`torch.compile`。独立训练并门禁了当前Metatron分布的H2 WM，
+只允许“1个真实MJLab锚点 + 最多4个imagined steps”。端到端吞吐从FP32的1,973
+transitions/s提高到3,212 transitions/s；详细误差、失败方案和恢复规则见
+`P4_ACCELERATION_ZH.md`。
 
 ## P5：正式长训
 
@@ -97,4 +101,5 @@ P1 输入合同
   → P6 prior-only验证与部署导出
 ```
 
-第一版正确闭环不接World Model。WM只在真实Metatron prior-only已经稳定后进入独立加速门禁。
+WM不得替代真实validation，也不得自由滚动超过4步。P5若真实指标退化，可在保留Student
+checkpoint的情况下把imagination ratio降为0并继续真实rollout。

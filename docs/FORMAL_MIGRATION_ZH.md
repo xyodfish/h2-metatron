@@ -175,6 +175,11 @@ AnyBody Stage2 160k和Stage3 12k只作为不可变评估基线，不作为Metatr
 
 选择规则：使用不触发OOM、没有明显吞吐回落且为checkpoint/export保留显存余量的最大档。该结果决定正式环境数和训练耗时；在此之前不虚报总训练时间。
 
+当前结论：1024环境、32步、minibatch 1024、BF16、fused Adam和默认
+`torch.compile`为单卡候选；再加入真实锚定、最长4步的WM imagination后，实测端到端
+吞吐为3,212 transitions/s。WM独立seed门禁、误差边界和失败回退见
+`P4_ACCELERATION_ZH.md`。
+
 ### P5：正式训练
 
 只有P1～P4全部通过，才把`long_training_allowed`改为`true`并注册TMTStudio。正式训练不中途改网络合同，保留可恢复checkpoint，并按以下阶段观测：
@@ -208,7 +213,7 @@ checkpoint选择不依据单一training reward，而依据固定validation集合
 
 ## 12. 当前立即执行顺序
 
-当前不再回到AnyBody Stage3调参，也不先接WM。紧接着按以下顺序执行：
+当前不再回到AnyBody Stage3调参。WM仅按P4已经通过的短程真实锚定合同接入：
 
 ```text
 P1 输入合同
@@ -219,4 +224,5 @@ P1 输入合同
   → P6 prior-only验证与部署导出
 ```
 
-WM只在首个真实Metatron checkpoint已经能稳定prior-only闭环后进入独立加速门禁。它不能阻塞第一版正确Student，也不能替代真实MJLab最终验证。
+WM不能替代真实MJLab最终验证。若真实validation退化，保留Student权重并关闭imagination，
+继续真实rollout，不从头训练。
