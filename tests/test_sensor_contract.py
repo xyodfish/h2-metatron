@@ -10,6 +10,7 @@ from h2_metatron.sensor_contract import (
     HISTORY_TOKEN_DIM,
     build_current_sensor_inputs,
     build_history_tokens,
+    reduced_sensor_features,
 )
 
 
@@ -98,3 +99,16 @@ def test_sensor_contract_has_no_reference_input() -> None:
         : build_current_sensor_inputs.__code__.co_argcount
     ]
     assert all("reference" not in name and "motion" not in name for name in names)
+
+
+def test_explicit_noisy_projected_gravity_overrides_pose_derived_value() -> None:
+    batch = 2
+    noisy_gravity = torch.tensor(((0.1, 0.2, -0.9), (-0.1, 0.0, -0.8)))
+    reduced = reduced_sensor_features(
+        torch.zeros(batch, 31),
+        torch.zeros(batch, 31),
+        torch.eye(3).expand(batch, -1, -1).clone(),
+        torch.zeros(batch, 3),
+        noisy_gravity,
+    )
+    torch.testing.assert_close(reduced[:, -3:], noisy_gravity)

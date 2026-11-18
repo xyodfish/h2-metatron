@@ -9,3 +9,4 @@ runs/
 artifacts/*
 !artifacts/preparation_audit.json
 local.env
+MUJOCO_LOG.TXT

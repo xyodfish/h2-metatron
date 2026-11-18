@@ -45,7 +45,7 @@
 当前实现状态：生产配置可实例化（106,108,639参数），小型同构配置已完成全路径
 有限梯度测试；逐项对齐见`P2_MODEL_CONTRACT_ZH.md`。
 
-## P3：Teacher与MJLab闭环（当前）
+## P3：Teacher与MJLab闭环（正确性门禁完成）
 
 - 冻结SuperMimic 80k；
 - episode级10%执行Teacher，其余执行posterior Student；
@@ -54,7 +54,27 @@
 
 通过条件：真实rollout和optimizer update通过；Teacher replay对齐；checkpoint可原子保存并精确恢复。
 
-## P4：容量定标
+当前实现状态：
+
+- [x] 固定hash加载SuperMimic 80k，校验robot signature、31D joint order与action bounds；
+- [x] 复用Teacher保存的motion alignment、randomization、sampler state、PD与50Hz控制合同；
+- [x] noisy q/qd/gyro/projected-gravity进入prior，reference-relative 6D姿态不进入prior；
+- [x] episode级10% Teacher执行，posterior Student执行其余episode，每步均保留Teacher raw 31D标签；
+- [x] Teacher与Student共用唯一`raw → tanh → asymmetric target → q_des`路径；
+- [x] 正式106M Student在真实MJLab完成rollout、两次mini-epoch和4个optimizer step；
+- [x] Teacher loader与仓库`PolicyReplay`的raw/processed action逐元素一致；
+- [x] 原子checkpoint保存后恢复，固定batch输出逐元素一致；prior-only不产生privileged输出；
+- [x] smoke产物隔离在`artifacts/p3_smoke/`，不允许被正式训练选择。
+
+2026-11-18最小真实门禁使用4环境、2控制步、8样本：0 termination、0 done，
+`q_des`最大差异为0，最大梯度范数约0.797。包含独立Teacher replay实例时峰值显存约
+6.73 GiB；这一数值不是正式容量结论。详细证据见`P3_MJLAB_GATE_ZH.md`。
+
+边界：checkpoint门禁验证了模型、optimizer、normalizer、RNG和固定batch输出恢复；
+与原SuperMimic trainer一致，MJLab物理世界在进程重启时重建，而不是序列化GPU仿真内存。
+正式run selector、周期checkpoint和监督进程在P4定标后接入P5入口。
+
+## P4：容量定标（当前）
 
 依次测量256、512、1024和2048环境的显存、simulation FPS、samples/s、每update时间及各阶段耗时，选择稳定且保留安全显存的最大吞吐配置。
 

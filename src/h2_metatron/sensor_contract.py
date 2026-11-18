@@ -112,16 +112,22 @@ def reduced_sensor_features(
     joint_velocity: Tensor,
     root_rotation: Tensor,
     root_local_angular_velocity: Tensor,
+    projected_gravity: Tensor | None = None,
 ) -> Tensor:
     """Official reduced coordinates: q, qd, gyro and projected gravity."""
     _require_shape(joint_position, (NUM_JOINTS,), "joint_position")
     _require_shape(joint_velocity, (NUM_JOINTS,), "joint_velocity")
     _require_shape(root_rotation, (3, 3), "root_rotation")
     _require_shape(root_local_angular_velocity, (3,), "root_local_angular_velocity")
-    gravity_world = root_rotation.new_tensor((0.0, 0.0, -1.0))
-    projected_gravity = (
-        root_rotation.transpose(-1, -2) @ gravity_world.expand_as(root_local_angular_velocity).unsqueeze(-1)
-    ).squeeze(-1)
+    if projected_gravity is None:
+        gravity_world = root_rotation.new_tensor((0.0, 0.0, -1.0))
+        projected_gravity = (
+            root_rotation.transpose(-1, -2)
+            @ gravity_world.expand_as(root_local_angular_velocity).unsqueeze(-1)
+        ).squeeze(-1)
+    else:
+        _require_shape(projected_gravity, (3,), "projected_gravity")
+
     return torch.cat(
         (
             joint_position,
@@ -141,6 +147,7 @@ def build_current_sensor_inputs(
     root_local_angular_velocity: Tensor,
     last_action: Tensor,
     conditionable_tracked_indices: Tensor,
+    projected_gravity: Tensor | None = None,
 ) -> CurrentSensorInputs:
     _require_shape(last_action, (NUM_JOINTS,), "last_action")
     inputs = CurrentSensorInputs(
@@ -155,6 +162,7 @@ def build_current_sensor_inputs(
             joint_velocity,
             root_rotation,
             root_local_angular_velocity,
+            projected_gravity,
         ),
         last_action=last_action,
     )
@@ -187,6 +195,7 @@ def build_history_tokens(
     conditionable_tracked_indices: Tensor,
     dt: float,
     lags: Sequence[int] = HISTORY_LAGS,
+    projected_gravity_history: Tensor | None = None,
 ) -> Tensor:
     """Build previous-only history tokens in the requested lag order."""
     if not torch.isfinite(torch.tensor(dt)) or dt <= 0:
@@ -203,6 +212,11 @@ def build_history_tokens(
         )
     )
     joint_position, joint_velocity, root_rotation, gyro, action = selected
+    projected_gravity = (
+        _select_previous(projected_gravity_history, lags)
+        if projected_gravity_history is not None
+        else None
+    )
     batch, steps = joint_position.shape[:2]
     flat = lambda value: value.flatten(0, 1)
     current = build_current_sensor_inputs(
@@ -213,6 +227,7 @@ def build_history_tokens(
         flat(gyro),
         flat(action),
         conditionable_tracked_indices,
+        flat(projected_gravity) if projected_gravity is not None else None,
     ).concatenated.reshape(batch, steps, CURRENT_STATE_DIM)
     age = current.new_tensor(lags).view(1, steps, 1) * dt
     tokens = torch.cat((current, age.expand(batch, -1, -1)), dim=-1)

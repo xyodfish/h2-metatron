@@ -1,0 +1,488 @@
+"""Exact H2 SuperMimic Teacher and MJLab rollout path for Metatron."""
+
+from __future__ import annotations
+
+from dataclasses import fields
+import json
+import os
+from pathlib import Path
+import sys
+from typing import Any
+
+import torch
+from torch import Tensor
+
+from .asset_audit import resolve_asset_root, sha256
+from .goal_contract import TargetPlan, sample_target_plan
+from .input_builder import (
+    SensorHistory,
+    SimulationState,
+    build_motion_inputs,
+)
+from .model import MetatronStudent
+from .style_contract import StylePlan, sample_style_plan
+from .training_batch import TrainingBatch
+
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_CONTRACT = REPOSITORY_ROOT / "config" / "contract.json"
+CONDITIONABLE_BODIES = (
+    "pelvis",
+    "left_wrist_yaw_link",
+    "right_wrist_yaw_link",
+    "left_ankle_pitch_link",
+    "right_ankle_pitch_link",
+)
+
+
+class _TrackedMotionView:
+    """Expose the 14-body Metatron posterior while retaining MotionLib metadata."""
+
+    def __init__(self, motion: Any, tracked_body_count: int) -> None:
+        self._motion = motion
+        self.body_p = motion.body_p[:, :tracked_body_count]
+        self.body_R = motion.body_R[:, :tracked_body_count]
+        self.body_v = motion.body_v[:, :tracked_body_count]
+        self.body_w = motion.body_w[:, :tracked_body_count]
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._motion, name)
+
+
+def _copy_rows(destination: Any, source: Any, indices: Tensor) -> None:
+    for field in fields(destination):
+        target = getattr(destination, field.name)
+        value = getattr(source, field.name)
+        target[indices] = value
+
+
+def _require_equal(actual: Any, expected: Any, label: str) -> None:
+    if actual != expected:
+        raise ValueError(f"{label}: expected {expected!r}, got {actual!r}")
+
+
+class H2MetatronMJLabRuntime:
+    """Own the frozen Teacher, randomized H2 plant, and episode contracts."""
+
+    def __init__(
+        self,
+        model: MetatronStudent,
+        *,
+        num_envs: int,
+        device: str = "cuda:0",
+        seed: int = 42,
+        asset_root: Path | None = None,
+        contract_path: Path = DEFAULT_CONTRACT,
+    ) -> None:
+        if num_envs <= 0:
+            raise ValueError("num_envs must be positive")
+
+        if not device.startswith("cuda") or not torch.cuda.is_available():
+            raise RuntimeError("the real MJLab rollout requires a CUDA device")
+
+        self.model = model
+        self.num_envs = num_envs
+        self.device = torch.device(device)
+        self.seed = int(seed)
+        self.asset_root = resolve_asset_root(asset_root)
+        self.contract = json.loads(contract_path.read_text(encoding="utf-8"))
+        self.recipe = self.contract["metatron_recipe"]
+        self._configure_external_runtime()
+        modules = self._import_external_modules()
+        self._build_external_runtime(modules)
+        self.generator = torch.Generator(device=self.device).manual_seed(seed + 10_000)
+        self.conditionable_indices = torch.tensor(
+            [self.tracked_bodies.index(name) for name in CONDITIONABLE_BODIES],
+            dtype=torch.long,
+            device=self.device,
+        )
+        self.metatron_motion = _TrackedMotionView(
+            self.motion, int(self.recipe["tracked_body_count"])
+        )
+        self._initialize_episode_buffers()
+
+    def _configure_external_runtime(self) -> None:
+        selected = os.environ.get("XEE_SUPERMIMIC_EMBODIMENT")
+        if selected not in (None, "h2"):
+            raise ValueError(
+                "Metatron requires XEE_SUPERMIMIC_EMBODIMENT=h2; "
+                f"the process selected {selected!r}"
+            )
+
+        os.environ["XEE_SUPERMIMIC_EMBODIMENT"] = "h2"
+        os.environ["XEE_SUPERMIMIC_H2_TRACK_HEAD"] = "1"
+        mjlab_root = self.asset_root / "rl_training" / "mjlab"
+        if str(mjlab_root) not in sys.path:
+            sys.path.insert(0, str(mjlab_root))
+
+    @staticmethod
+    def _import_external_modules() -> dict[str, Any]:
+        from src.algorithms.supermimic import networks
+        from src.algorithms.supermimic.networks import Policy
+        from src.tasks.supermimic.action_contract import AsymmetricTargetContract
+        from src.tasks.supermimic.env import TrackingSim
+        from src.tasks.supermimic.kinematics import Kinematics
+        from src.tasks.supermimic.mdp import MDP, OBS_DIM, RewardCfg
+        from src.tasks.supermimic.motion import GOAL_FRAME_DIM, MotionLib
+        from src.tasks.supermimic.randomization import CALIBRATION, RandomizationCfg
+        from src.tasks.supermimic.robot_contract import (
+            JOINT_NAMES,
+            TRACKED_BODIES,
+            default_joint_pos_list,
+            robot_signature,
+        )
+
+        return locals()
+
+    def _build_external_runtime(self, modules: dict[str, Any]) -> None:
+        teacher_spec = self.contract["teacher"]
+        checkpoint_path = (self.asset_root / teacher_spec["path"]).resolve()
+        _require_equal(sha256(checkpoint_path), teacher_spec["sha256"], "Teacher hash")
+        checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
+        _require_equal(checkpoint.get("iteration"), teacher_spec["iteration"], "Teacher iteration")
+        _require_equal(checkpoint["args"]["embodiment"], "h2", "Teacher embodiment")
+        _require_equal(
+            checkpoint["args"]["hist"], teacher_spec["history_frames"], "Teacher history"
+        )
+        _require_equal(
+            checkpoint["args"]["goal_frames"],
+            teacher_spec["reference_frames"],
+            "Teacher goal horizon",
+        )
+        _require_equal(
+            checkpoint["robot"], modules["robot_signature"](), "Teacher robot signature"
+        )
+        joint_names = tuple(modules["JOINT_NAMES"])
+        _require_equal(
+            tuple(checkpoint["action_contract"]["joint_names"]),
+            joint_names,
+            "Teacher action joint order",
+        )
+        self.tracked_bodies = tuple(modules["TRACKED_BODIES"])
+        expected_tracked = int(self.recipe["tracked_body_count"])
+        if tuple(self.tracked_bodies[:expected_tracked]) != tuple(
+            checkpoint["robot"]["tracked_bodies"][:expected_tracked]
+        ):
+            raise ValueError("Metatron posterior body order differs from the Teacher")
+
+        self.checkpoint = checkpoint
+        self.checkpoint_path = checkpoint_path
+        args = checkpoint["args"]
+        kinematics = modules["Kinematics"](str(self.device))
+        motion_path = (self.asset_root / self.contract["motion_data"]["path"]).resolve()
+        family_path = (self.asset_root / self.contract["motion_data"]["families_path"]).resolve()
+        alignment_path = Path(args["alignment"]).resolve()
+        self.motion = modules["MotionLib"].from_packed(
+            str(motion_path),
+            str(family_path),
+            str(alignment_path),
+            kinematics,
+            str(self.device),
+            infer_foot_contacts=bool(args.get("infer_reference_contacts", False)),
+        )
+        action_path = (self.asset_root / self.contract["action_contract"]["path"]).resolve()
+        self.action_contract = modules["AsymmetricTargetContract"](
+            action_path, self.device
+        )
+        _require_equal(
+            self.action_contract.metadata(),
+            checkpoint["action_contract"],
+            "active/Teacher action contract",
+        )
+        reward = modules["RewardCfg"].from_dict(checkpoint["reward_config"])
+        default_q = torch.tensor(
+            modules["default_joint_pos_list"](), device=self.device
+        )
+        self.mdp = modules["MDP"](
+            kinematics, self.motion, default_q, reward, self.action_contract
+        )
+        self.kinematics = kinematics
+        randomization = modules["RandomizationCfg"](**checkpoint["randomization"])
+        self.env = modules["TrackingSim"](
+            self.num_envs,
+            self.motion,
+            self.mdp,
+            device=str(self.device),
+            gamma=float(args["gamma"]),
+            randomization=randomization,
+        )
+        if "sampler_state" in checkpoint:
+            self.env.load_sampler_state(checkpoint["sampler_state"])
+
+        self.env.set_curriculum_iteration(int(checkpoint["iteration"]))
+        all_ids = torch.arange(self.num_envs, device=self.device)
+        self.env.reset(all_ids)
+        modules["networks"].AMP_DTYPE = (
+            torch.bfloat16 if args.get("amp") == "bf16" else None
+        )
+        self.teacher = modules["Policy"](
+            modules["OBS_DIM"],
+            modules["GOAL_FRAME_DIM"] * int(args["goal_frames"]),
+            hist=int(args["hist"]),
+        ).to(self.device)
+        self.teacher.load_state_dict(checkpoint["pi"])
+        self.teacher.eval()
+        self.teacher.requires_grad_(False)
+        self.teacher_history_length = int(args["hist"])
+        self.teacher_goal_frames = int(args["goal_frames"])
+        self.calibration_index = modules["CALIBRATION"]
+
+    def _initialize_episode_buffers(self) -> None:
+        count = self.num_envs
+        device = self.device
+        self.teacher_history = torch.zeros(count, self.teacher_history_length, 105, device=device)
+        self.joint_position_history = torch.zeros(count, 8, 31, device=device)
+        self.joint_velocity_history = torch.zeros_like(self.joint_position_history)
+        self.root_rotation_history = torch.eye(3, device=device).expand(count, 8, -1, -1).clone()
+        self.gyro_history = torch.zeros(count, 8, 3, device=device)
+        self.gravity_history = torch.zeros(count, 8, 3, device=device)
+        self.action_history = torch.zeros_like(self.joint_position_history)
+        self.global_plan = sample_target_plan(count, device, self.generator)
+        self.local_plan = sample_target_plan(count, device, self.generator)
+        self.style_plan = sample_style_plan(count, device, self.generator)
+        self.velocity_mask = torch.zeros(count, 1, dtype=torch.bool, device=device)
+        self.teacher_episode = torch.zeros(count, dtype=torch.bool, device=device)
+        latent = int(self.recipe["latent_dim"])
+        self.episode_noise = torch.zeros(count, latent, device=device)
+        self.previous_privileged_action = torch.zeros(count, 31, device=device)
+        self.previous_solution_features = torch.zeros(count, latent, device=device)
+        self.previous_valid = torch.zeros(count, dtype=torch.bool, device=device)
+
+    def _resample_episodes(self, indices: Tensor) -> None:
+        count = int(indices.numel())
+        if count == 0:
+            return
+
+        _copy_rows(
+            self.global_plan,
+            sample_target_plan(count, self.device, self.generator),
+            indices,
+        )
+        _copy_rows(
+            self.local_plan,
+            sample_target_plan(count, self.device, self.generator),
+            indices,
+        )
+        _copy_rows(
+            self.style_plan,
+            sample_style_plan(count, self.device, self.generator),
+            indices,
+        )
+        self.velocity_mask[indices] = (
+            torch.rand(count, 1, device=self.device, generator=self.generator) < 0.5
+        )
+        self.teacher_episode[indices] = (
+            torch.rand(count, device=self.device, generator=self.generator)
+            < float(self.recipe["expert_rollout_probability"])
+        )
+        self.episode_noise[indices] = torch.randn(
+            count,
+            int(self.recipe["latent_dim"]),
+            device=self.device,
+            generator=self.generator,
+        )
+        self.previous_privileged_action[indices] = 0
+        self.previous_solution_features[indices] = 0
+        self.previous_valid[indices] = False
+
+    def _sensor_snapshot(
+        self, state: tuple[Tensor, ...], noisy_observation: Tensor
+    ) -> dict[str, Tensor]:
+        rotation = state[1]
+        return {
+            "joint_position": noisy_observation[:, :31],
+            "joint_velocity": noisy_observation[:, 31:62],
+            "root_rotation": rotation,
+            "gyro": noisy_observation[:, 62:65],
+            "gravity": noisy_observation[:, 65:68],
+            "last_action": noisy_observation[:, 68:99],
+        }
+
+    def _reset_histories(
+        self,
+        indices: Tensor,
+        snapshot: dict[str, Tensor],
+        teacher_observation: Tensor,
+    ) -> None:
+        if indices.numel() == 0:
+            return
+
+        self.teacher_history[indices] = teacher_observation[indices, None].expand(
+            -1, self.teacher_history_length, -1
+        )
+        for destination, key in (
+            (self.joint_position_history, "joint_position"),
+            (self.joint_velocity_history, "joint_velocity"),
+            (self.root_rotation_history, "root_rotation"),
+            (self.gyro_history, "gyro"),
+            (self.gravity_history, "gravity"),
+            (self.action_history, "last_action"),
+        ):
+            destination[indices] = snapshot[key][indices, None].expand_as(
+                destination[indices]
+            )
+
+    @staticmethod
+    def _append_history(history: Tensor, value: Tensor) -> Tensor:
+        return torch.cat((history[:, 1:], value[:, None]), dim=1)
+
+    @torch.no_grad()
+    def collect_step(self) -> tuple[TrainingBatch, dict[str, float]]:
+        state = self.env.state()
+        teacher_observation = self.mdp.add_noise(self.env.observation(state))
+        snapshot = self._sensor_snapshot(state, teacher_observation)
+        fresh = self.env.ep_step == 0
+        fresh_ids = fresh.nonzero(as_tuple=False).squeeze(-1)
+        self._resample_episodes(fresh_ids)
+        self._reset_histories(fresh_ids, snapshot, teacher_observation)
+        active = ~fresh
+        self.teacher_history[active] = self._append_history(
+            self.teacher_history[active], teacher_observation[active]
+        )
+        teacher_goal = self.motion.goal(self.env.f, self.teacher_goal_frames)
+        teacher_raw_action = self.teacher(self.teacher_history, teacher_goal)
+
+        body_position, body_rotation, body_velocity, body_angular_velocity = (
+            self.kinematics.forward(*state[:6])
+        )
+        simulation = SimulationState(
+            body_position=body_position[:, : int(self.recipe["tracked_body_count"])],
+            body_rotation=body_rotation[:, : int(self.recipe["tracked_body_count"])],
+            body_linear_velocity=body_velocity[:, : int(self.recipe["tracked_body_count"])],
+            body_angular_velocity=body_angular_velocity[
+                :, : int(self.recipe["tracked_body_count"])
+            ],
+            joint_position=snapshot["joint_position"],
+            joint_velocity=snapshot["joint_velocity"],
+            root_rotation=snapshot["root_rotation"],
+            root_local_angular_velocity=snapshot["gyro"],
+            last_action=snapshot["last_action"],
+            ground_height=torch.zeros(self.num_envs, device=self.device),
+            projected_gravity=snapshot["gravity"],
+        )
+        history = SensorHistory(
+            joint_position=self.joint_position_history,
+            joint_velocity=self.joint_velocity_history,
+            root_rotation=self.root_rotation_history,
+            root_local_angular_velocity=self.gyro_history,
+            incoming_action=self.action_history,
+            projected_gravity=self.gravity_history,
+        )
+        inputs = build_motion_inputs(
+            self.metatron_motion,
+            self.kinematics,
+            self.env.f,
+            simulation,
+            history,
+            self.conditionable_indices,
+            self.global_plan,
+            self.local_plan,
+            self.style_plan,
+            self.velocity_mask,
+        )
+        self.model.update_normalizers(inputs.prior, inputs.posterior)
+        outputs = self.model(inputs.prior, self.episode_noise, inputs.posterior)
+        if outputs.privileged_action is None or outputs.privileged_solution_features is None:
+            raise RuntimeError("posterior rollout did not produce privileged outputs")
+
+        batch = TrainingBatch(
+            prior=inputs.prior,
+            posterior=inputs.posterior,
+            episode_noise=self.episode_noise.clone(),
+            expert_raw_action=teacher_raw_action.clone(),
+            previous_privileged_action=self.previous_privileged_action.clone(),
+            previous_solution_features=self.previous_solution_features.clone(),
+            previous_valid=self.previous_valid.clone() & ~fresh,
+        )
+        self.previous_privileged_action.copy_(outputs.privileged_action)
+        self.previous_solution_features.copy_(outputs.privileged_solution_features)
+        self.previous_valid.fill_(True)
+        for name, value in snapshot.items():
+            if name == "last_action":
+                self.action_history = self._append_history(self.action_history, value)
+            elif name == "gyro":
+                self.gyro_history = self._append_history(self.gyro_history, value)
+            elif name == "gravity":
+                self.gravity_history = self._append_history(self.gravity_history, value)
+            elif name == "root_rotation":
+                self.root_rotation_history = self._append_history(
+                    self.root_rotation_history, value
+                )
+            elif name == "joint_position":
+                self.joint_position_history = self._append_history(
+                    self.joint_position_history, value
+                )
+            elif name == "joint_velocity":
+                self.joint_velocity_history = self._append_history(
+                    self.joint_velocity_history, value
+                )
+
+        execution_raw = torch.where(
+            self.teacher_episode[:, None],
+            teacher_raw_action,
+            outputs.privileged_action,
+        )
+        execution_action = self.mdp.policy_action(execution_raw)
+        calibration = self.env.xi[:, self.calibration_index]
+        _, expected_qdes = self.action_contract.target_with_clamp(
+            execution_action, calibration
+        )
+        transition = self.env.step(execution_action)
+        qdes_error = (transition["qdes"] - expected_qdes).abs().max()
+        if not torch.isfinite(teacher_raw_action).all():
+            raise FloatingPointError("Teacher produced a non-finite raw action")
+
+        if not torch.isfinite(outputs.privileged_action).all():
+            raise FloatingPointError("Student produced a non-finite raw action")
+
+        if qdes_error.item() > 1.0e-6:
+            raise RuntimeError(
+                f"raw action to q_des parity failed: max error {qdes_error.item()}"
+            )
+
+        metrics = {
+            "reward_mean": float(transition["r"].mean()),
+            "termination_count": float(transition["term"].sum()),
+            "done_count": float(transition["done"].sum()),
+            "teacher_execution_fraction": float(self.teacher_episode.float().mean()),
+            "qdes_parity_max_abs": float(qdes_error),
+            "teacher_raw_abs_max": float(teacher_raw_action.abs().max()),
+            "student_raw_abs_max": float(outputs.privileged_action.abs().max()),
+        }
+        return batch, metrics
+
+    @torch.no_grad()
+    def verify_teacher_replay_alignment(self, clip: int = 0) -> dict[str, float]:
+        """Compare this loader/action path with the repository replay entry point."""
+        from src.tasks.supermimic.replay import PolicyReplay
+
+        replay = PolicyReplay(
+            self.checkpoint,
+            device=str(self.device),
+            randomized=False,
+            seed=self.seed,
+        )
+        replay.reset(clip)
+        observation = replay.env.observation()
+        history = observation[:, None].expand(
+            -1, replay.hist_len, -1
+        ).clone()
+        goal = replay.motion.goal(replay.env.f, replay.goal_frames)
+        active_raw = self.teacher(history, goal)
+        replay_raw = replay.pi(history, goal)
+        active_action = self.mdp.policy_action(active_raw)
+        replay_action = replay.mdp.policy_action(replay_raw)
+        raw_max_abs = float((active_raw - replay_raw).abs().max())
+        action_max_abs = float((active_action - replay_action).abs().max())
+        replay.pose_at(1)
+        if raw_max_abs != 0.0 or action_max_abs != 0.0 or replay.failed:
+            raise RuntimeError(
+                "Teacher replay alignment failed: "
+                f"raw={raw_max_abs}, action={action_max_abs}, failed={replay.failed}"
+            )
+
+        return {
+            "raw_action_max_abs": raw_max_abs,
+            "processed_action_max_abs": action_max_abs,
+            "replay_failed_after_one_step": float(replay.failed),
+        }

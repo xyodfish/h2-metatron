@@ -60,6 +60,7 @@ class SimulationState:
     root_local_angular_velocity: Tensor
     last_action: Tensor
     ground_height: Tensor
+    projected_gravity: Tensor | None = None
 
 
 @dataclass(frozen=True)
@@ -69,6 +70,7 @@ class SensorHistory:
     root_rotation: Tensor
     root_local_angular_velocity: Tensor
     incoming_action: Tensor
+    projected_gravity: Tensor | None = None
 
 
 @dataclass(frozen=True)
@@ -212,6 +214,7 @@ def build_motion_inputs(
         simulation.root_local_angular_velocity,
         simulation.last_action,
         conditionable_tracked_indices,
+        simulation.projected_gravity,
     )
     history_tokens = build_history_tokens(
         kinematics,
@@ -222,6 +225,7 @@ def build_motion_inputs(
         history.incoming_action,
         conditionable_tracked_indices,
         dt,
+        projected_gravity_history=history.projected_gravity,
     )
 
     posterior = build_privileged_posterior_inputs(

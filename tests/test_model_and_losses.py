@@ -94,6 +94,20 @@ def test_prior_only_and_posterior_share_decoder_and_use_residual_mean() -> None:
     assert model.action_decoder is model.action_decoder
 
 
+def test_normalizers_update_once_from_prior_and_posterior() -> None:
+    model = MetatronStudent(small_config())
+    prior, posterior = fake_inputs(batch=3)
+    model.update_normalizers(prior, posterior)
+    assert model.current_normalizer.count.item() == 3
+    assert model.decoder_state_normalizer.count.item() == 3
+    assert model.history_normalizer.count.item() == 15
+    assert model.global_pose_normalizer.count.item() == 15
+    assert model.local_pose_normalizer.count.item() == 15
+    assert model.style_pose_normalizer.count.item() == 15
+    assert model.style_velocity_normalizer.count.item() == 15
+    assert model.posterior_normalizer.count.item() == 3
+
+
 def test_kl_schedule_matches_official_inclusive_cycle() -> None:
     assert cyclical_kl_coefficient(499) == 1.0e-4
     assert cyclical_kl_coefficient(500) == 1.0e-4

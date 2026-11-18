@@ -179,6 +179,24 @@ class MetatronStudent(nn.Module):
             token_widths,
         )
 
+    @torch.no_grad()
+    def update_normalizers(
+        self,
+        prior: PriorInputs,
+        posterior: PrivilegedPosteriorInputs | None = None,
+    ) -> None:
+        """Update every train-time normalizer once from an observed batch."""
+        current_state = prior.current.concatenated
+        self.current_normalizer.update(current_state)
+        self.decoder_state_normalizer.update(current_state)
+        self.history_normalizer.update(prior.history)
+        self.global_pose_normalizer.update(prior.global_target_poses)
+        self.local_pose_normalizer.update(prior.local_target_poses)
+        self.style_pose_normalizer.update(prior.style.poses)
+        self.style_velocity_normalizer.update(prior.style.velocities)
+        if posterior is not None:
+            self.posterior_normalizer.update(posterior.concatenated)
+
     @staticmethod
     def sample_spherical_latent(mean: Tensor, logvar: Tensor, noise: Tensor) -> Tensor:
         latent = mean + torch.exp(0.5 * logvar) * noise
