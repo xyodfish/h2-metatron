@@ -1,0 +1,84 @@
+{
+  "schema": "xee.h2-metatron-v1-preparation-audit.v1",
+  "contract": "/home/xiayu/Workspace/h2-metatron/config/contract.json",
+  "asset_root": "/home/xiayu/Workspace/xee-teleop-rl",
+  "asset_audit_passed": true,
+  "ready_for_implementation": true,
+  "ready_for_long_training": false,
+  "teacher": {
+    "path": "/home/xiayu/Workspace/xee-teleop-rl/rl_training/mjlab/logs/supermimic/h2_supermimic_contactrepair_headtracked_fromzero_130k_seed42/ckpt_080000.pt",
+    "sha256": "af317a776bccae43f217313975f2a84dfa25204850a4169c11a76924484c435d",
+    "size_bytes": 226407287,
+    "iteration": 80000,
+    "joint_count": 31,
+    "control_dt": 0.02,
+    "policy_tensor_count": 26
+  },
+  "motion_data": {
+    "path": "/home/xiayu/Workspace/xee-teleop-rl/experiments/h2_supermimic_v1/derived/h2_supermimic_train_contact_repair_v1.npz",
+    "sha256": "5d80a9b37dec75a78603f8f868835e11d02f928e5422071ea4a01045fa964c1e",
+    "size_bytes": 249882471,
+    "families": {
+      "path": "/home/xiayu/Workspace/xee-teleop-rl/experiments/h2_supermimic_v1/derived/h2_supermimic_train_contact_repair_v1.families.json",
+      "sha256": "9cebda3f5e92df0fb9d049e9fbb590e582f924ee58b6812600abda19cfa95056",
+      "size_bytes": 329778
+    },
+    "clip_count": 3110,
+    "valid_frames": 1683232,
+    "fps": 50.0,
+    "joint_count": 31
+  },
+  "h2_code_contract": {
+    "embodiment": "h2",
+    "joint_count": 31,
+    "conditionable_bodies": [
+      "pelvis",
+      "left_wrist_yaw_link",
+      "right_wrist_yaw_link",
+      "left_ankle_pitch_link",
+      "right_ankle_pitch_link"
+    ],
+    "current_state_dim": 144,
+    "history_token_dim": 145
+  },
+  "action_contract": {
+    "path": "/home/xiayu/Workspace/xee-teleop-rl/experiments/h2_supermimic_v1/H2_SUPERMIMIC_CONTACT_REPAIR_ACTION_BOUNDS.json",
+    "sha256": "e59164cb25710e12e2c31bcb1d7a8f552cf345c2c59184fef4518e4cbe5601c4",
+    "size_bytes": 8545
+  },
+  "baselines": {
+    "anybody_stage2_160k": {
+      "path": "/home/xiayu/Workspace/xee-teleop-rl/experiments/h2_anybody_v1/runs/h2_anybody_stage2_from057000_resume20k_maskfix_lr1e4_seed42/model_160000.pt",
+      "sha256": "248fe22a9dcdfb4b5c4af1a484dd7ffa500a862b40e0f508ae530a4ab3be9697",
+      "size_bytes": 74114023
+    },
+    "anybody_stage3_12k": {
+      "path": "/home/xiayu/Workspace/xee-teleop-rl/experiments/h2_anybody_v1/runs/h2_anybody_stage3_v3_guarded_safe_seed42/model_012000.pt",
+      "sha256": "c3b7da913919f37e9453534b0481774830d1eed3b1a787d50a6e26c2364fc334",
+      "size_bytes": 12901447
+    }
+  },
+  "world_model_candidate": {
+    "path": "/home/xiayu/Workspace/xee-teleop-rl/experiments/h2_anybody_v1/runs/h2_anybody_stage2_aligned_world_model_2k_seed42/world_model_002000.pt",
+    "sha256": "efbcfa9e89b3dea19179e2f3f6805e2b6bf5db8ee835deb40fb7fee78f4eb9ee",
+    "size_bytes": 110287927
+  },
+  "gpu": {
+    "available": true,
+    "name": "NVIDIA GeForce RTX 4090",
+    "total_memory_bytes": 25250627584,
+    "capability": [
+      8,
+      9
+    ]
+  },
+  "remaining_training_gates": [
+    "official_architecture_parity_passed",
+    "h2_observation_and_goal_contract_passed",
+    "teacher_student_action_parity_passed",
+    "posterior_and_prior_exact_path_update_passed",
+    "cuda_capacity_profile_passed",
+    "checkpoint_resume_and_inference_export_passed",
+    "tmtstudio_registration_passed"
+  ]
+}

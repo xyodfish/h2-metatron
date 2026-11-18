@@ -1,0 +1,95 @@
+{
+  "schema": "xee.h2-metatron-v1-preparation-contract.v1",
+  "status": "preparation",
+  "long_training_allowed": false,
+  "official_source": {
+    "repository": "https://github.com/NVlabs/ProtoMotions.git",
+    "commit": "13de0cccd06f53ce5c9cf9ec7d1932c7da73610f",
+    "license": "Apache-2.0",
+    "student_recipe": "examples/experiments/metatron/g1_student.py",
+    "teacher_recipe": "examples/experiments/metatron/g1_teacher.py"
+  },
+  "teacher": {
+    "kind": "H2 SuperMimic full-reference tracker",
+    "path": "rl_training/mjlab/logs/supermimic/h2_supermimic_contactrepair_headtracked_fromzero_130k_seed42/ckpt_080000.pt",
+    "sha256": "af317a776bccae43f217313975f2a84dfa25204850a4169c11a76924484c435d",
+    "iteration": 80000,
+    "embodiment": "h2",
+    "history_frames": 10,
+    "reference_frames": 10,
+    "internal_action_dim": 31,
+    "control_hz": 50
+  },
+  "motion_data": {
+    "path": "experiments/h2_supermimic_v1/derived/h2_supermimic_train_contact_repair_v1.npz",
+    "sha256": "5d80a9b37dec75a78603f8f868835e11d02f928e5422071ea4a01045fa964c1e",
+    "families_path": "experiments/h2_supermimic_v1/derived/h2_supermimic_train_contact_repair_v1.families.json",
+    "families_sha256": "9cebda3f5e92df0fb9d049e9fbb590e582f924ee58b6812600abda19cfa95056",
+    "clip_count": 3110,
+    "valid_frames": 1683232,
+    "fps": 50
+  },
+  "action_contract": {
+    "path": "experiments/h2_supermimic_v1/H2_SUPERMIMIC_CONTACT_REPAIR_ACTION_BOUNDS.json",
+    "sha256": "e59164cb25710e12e2c31bcb1d7a8f552cf345c2c59184fef4518e4cbe5601c4",
+    "version": "h2-asymmetric-bounded-target-v2",
+    "training_action_dim": 31,
+    "deployment_action_dim": 29,
+    "deployment_projection_status": "required_not_yet_qualified"
+  },
+  "metatron_recipe": {
+    "conditionable_bodies": [
+      "pelvis",
+      "left_wrist_yaw_link",
+      "right_wrist_yaw_link",
+      "left_ankle_pitch_link",
+      "right_ankle_pitch_link"
+    ],
+    "sensor_joint_count": 31,
+    "reduced_sensor_dim": 68,
+    "current_fk_dim": 45,
+    "current_state_dim": 144,
+    "history_token_dim": 145,
+    "future_goal_slots": 5,
+    "history_lags": [8, 4, 3, 2, 1],
+    "privileged_future_frame_offsets": [1, 2, 5, 7, 12, 18, 25],
+    "tracked_body_count": 14,
+    "posterior_max_coords_dim": 208,
+    "posterior_future_dim": 2352,
+    "posterior_input_dim": 2560,
+    "latent_dim": 64,
+    "token_dim": 1024,
+    "transformer_layers": 6,
+    "transformer_heads": 4,
+    "transformer_ff_dim": 4096,
+    "expert_rollout_probability": 0.1,
+    "learning_rate": 0.00002,
+    "mini_epochs": 2,
+    "gradient_clip": 50.0
+  },
+  "baselines": {
+    "anybody_stage2_160k": {
+      "path": "experiments/h2_anybody_v1/runs/h2_anybody_stage2_from057000_resume20k_maskfix_lr1e4_seed42/model_160000.pt",
+      "sha256": "248fe22a9dcdfb4b5c4af1a484dd7ffa500a862b40e0f508ae530a4ab3be9697"
+    },
+    "anybody_stage3_12k": {
+      "path": "experiments/h2_anybody_v1/runs/h2_anybody_stage3_v3_guarded_safe_seed42/model_012000.pt",
+      "sha256": "c3b7da913919f37e9453534b0481774830d1eed3b1a787d50a6e26c2364fc334"
+    }
+  },
+  "world_model_candidate": {
+    "path": "experiments/h2_anybody_v1/runs/h2_anybody_stage2_aligned_world_model_2k_seed42/world_model_002000.pt",
+    "sha256": "efbcfa9e89b3dea19179e2f3f6805e2b6bf5db8ee835deb40fb7fee78f4eb9ee",
+    "status": "not_enabled_until_metatron_distribution_and_gradient_fidelity_gates_pass"
+  },
+  "required_training_gates": [
+    "asset_audit_passed",
+    "official_architecture_parity_passed",
+    "h2_observation_and_goal_contract_passed",
+    "teacher_student_action_parity_passed",
+    "posterior_and_prior_exact_path_update_passed",
+    "cuda_capacity_profile_passed",
+    "checkpoint_resume_and_inference_export_passed",
+    "tmtstudio_registration_passed"
+  ]
+}
