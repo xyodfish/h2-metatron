@@ -82,9 +82,9 @@ BF16、fused Adam及默认`torch.compile`。独立训练并门禁了当前Metatr
 transitions/s提高到3,212 transitions/s；详细误差、失败方案和恢复规则见
 `P4_ACCELERATION_ZH.md`。
 
-## P5：正式长训
+## P5：正式长训（已通过启动门禁）
 
-P1～P4全部通过后才允许把`long_training_allowed`改为`true`并注册TMTStudio。权重依据固定validation的笛卡尔误差、存活率、异常触地率、动作平滑度及prior/posterior差距选择。
+P1～P4已经通过，正式入口完成了1024环境精确路径update、原子checkpoint和进程重建恢复门禁；`long_training_allowed`已打开。正式run为`h2_metatron_p5_wm4_seed42`，目标12820 updates（420,085,760 transitions），并注册TMTStudio。训练状态中的真实MJLab指标用于在线诊断；任何best权重晋级仍必须经过固定validation的笛卡尔误差、存活率、异常触地率、动作平滑度及prior/posterior差距选择。
 
 ## P6：验证与导出
 

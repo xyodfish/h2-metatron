@@ -454,6 +454,12 @@ class H2MetatronMJLabRuntime:
 
         simulation_seconds = time.perf_counter() - simulation_started
         qdes_error = (transition["qdes"] - expected_qdes).abs().max()
+        reference_position = self.motion.body_p[transition["f"]]
+        tracked_position_error = torch.linalg.vector_norm(
+            body_position[:, self.conditionable_indices]
+            - reference_position[:, self.conditionable_indices],
+            dim=-1,
+        )
         if not torch.isfinite(teacher_raw_action).all():
             raise FloatingPointError("Teacher produced a non-finite raw action")
 
@@ -473,6 +479,21 @@ class H2MetatronMJLabRuntime:
             "qdes_parity_max_abs": float(qdes_error),
             "teacher_raw_abs_max": float(teacher_raw_action.abs().max()),
             "student_raw_abs_max": float(outputs.privileged_action.abs().max()),
+            "mean_5point_error_cm": float(tracked_position_error.mean() * 100.0),
+            "pelvis_error_cm": float(tracked_position_error[:, 0].mean() * 100.0),
+            "left_hand_error_cm": float(tracked_position_error[:, 1].mean() * 100.0),
+            "right_hand_error_cm": float(tracked_position_error[:, 2].mean() * 100.0),
+            "left_foot_error_cm": float(tracked_position_error[:, 3].mean() * 100.0),
+            "right_foot_error_cm": float(tracked_position_error[:, 4].mean() * 100.0),
+            "nonfoot_ground_termination_count": float(
+                transition["terms"]["nonfoot_ground_termination"].sum()
+            ),
+            "action_delta_rms": float(
+                (execution_action - transition["a_prev"]).square().mean().sqrt()
+            ),
+            "prior_posterior_action_rms": float(
+                (outputs.action - outputs.privileged_action).square().mean().sqrt()
+            ),
             "teacher_seconds": teacher_seconds if profile_timing else 0.0,
             "student_input_and_forward_seconds": (
                 student_seconds if profile_timing else 0.0
@@ -500,6 +521,25 @@ class H2MetatronMJLabRuntime:
             captured["teacher_raw_action"] = teacher_raw_action.clone()
 
         return batch, metrics, captured
+
+    def training_state(self) -> dict[str, Any]:
+        """State that remains meaningful when resuming at an update boundary."""
+        return {
+            "metatron_generator_state": self.generator.get_state(),
+            "sampler_state": self.env.sampler_state(),
+            "rollout_boundary": True,
+            "physical_world_serialized": False,
+        }
+
+    def load_training_state(self, state: dict[str, Any]) -> None:
+        if state.get("rollout_boundary") is not True:
+            raise ValueError("P5 checkpoints must be saved at a rollout boundary")
+
+        if state.get("physical_world_serialized") is not False:
+            raise ValueError("unexpected physical-world checkpoint semantics")
+
+        self.generator.set_state(state["metatron_generator_state"])
+        self.env.load_sampler_state(state["sampler_state"])
 
     def collect_step(
         self, *, profile_timing: bool = False

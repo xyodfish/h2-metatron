@@ -1,7 +1,7 @@
 {
   "schema": "xee.h2-metatron-v1-preparation-contract.v1",
-  "status": "preparation",
-  "long_training_allowed": false,
+  "status": "p5_training_ready",
+  "long_training_allowed": true,
   "official_source": {
     "repository": "https://github.com/NVlabs/ProtoMotions.git",
     "commit": "13de0cccd06f53ce5c9cf9ec7d1932c7da73610f",
@@ -90,6 +90,21 @@
     "maximum_imagined_steps": 4,
     "validation_backend": "real_mjlab_only",
     "independent_gate": "artifacts/p4/metatron_world_model_v1/gate_seed43.json"
+  },
+  "p5_training": {
+    "run_name": "h2_metatron_p5_wm4_seed42",
+    "target_updates": 12820,
+    "target_transitions": 420085760,
+    "num_envs": 1024,
+    "rollout_steps": 32,
+    "minibatch_size": 1024,
+    "mini_epochs": 2,
+    "checkpoint_interval": 500,
+    "precision": "bf16",
+    "compile": true,
+    "fused_adam": true,
+    "resume_semantics": "update_boundary_environment_rebuilt",
+    "fixed_validation": "required_before_checkpoint_promotion"
   },
   "required_training_gates": [
     "asset_audit_passed",
