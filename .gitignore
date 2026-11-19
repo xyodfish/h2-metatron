@@ -6,6 +6,7 @@ __pycache__/
 build/
 dist/
 runs/
+logs/
 artifacts/*
 !artifacts/preparation_audit.json
 local.env
