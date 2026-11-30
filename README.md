@@ -2,9 +2,9 @@
 
 Unitree H2 的正式 Metatron 训练主线。目标是从稀疏时序任务空间目标生成稳定、自然、可部署的31关节控制动作。
 
-[![播放 H2 五点跟踪最终展示](docs/media/h2-metatron-showcase.jpg)](https://raw.githubusercontent.com/xyodfish/h2-metatron/main/docs/media/h2-metatron-showcase.mp4)
+[![播放 H2 五点跟踪最终展示](docs/media/h2-metatron-showcase.jpg)](https://cdn.jsdelivr.net/gh/xyodfish/h2-metatron@3353d45/docs/media/h2-metatron-showcase.mp4)
 
-[▶ 播放最终展示（40 秒，MP4）](https://raw.githubusercontent.com/xyodfish/h2-metatron/main/docs/media/h2-metatron-showcase.mp4) · 9k 五点学生的 10 段仿真动作。左侧为机器人实际动作，右侧叠加参考鬼影和五点轨迹。
+[▶ 播放最终展示（40 秒，MP4）](https://cdn.jsdelivr.net/gh/xyodfish/h2-metatron@3353d45/docs/media/h2-metatron-showcase.mp4) · 9k 五点学生的 10 段仿真动作。左侧为机器人实际动作，右侧叠加参考鬼影和五点轨迹。
 
 GitHub 提供源码、评估记录和展示视频。权重、动作包和可搬迁运行环境保存在本地项目目录。[换机、评估和重做最终视频](docs/REPRODUCTION_ZH.md)
 

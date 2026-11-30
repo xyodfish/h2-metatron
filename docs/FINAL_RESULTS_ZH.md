@@ -4,7 +4,7 @@
 
 ## 最终展示
 
-[播放最终展示视频](https://raw.githubusercontent.com/xyodfish/h2-metatron/main/docs/media/h2-metatron-showcase.mp4) · [逐段动作、起始帧、时长与误差](../runs/h2_metatron_p5_initial_pelvis_seed42/final_showcase/showcase_cases.json)
+[播放最终展示视频](https://cdn.jsdelivr.net/gh/xyodfish/h2-metatron@3353d45/docs/media/h2-metatron-showcase.mp4) · [逐段动作、起始帧、时长与误差](../runs/h2_metatron_p5_initial_pelvis_seed42/final_showcase/showcase_cases.json)
 
 全片 39.92 秒，原速。左栏展示机器人实际动作，右栏叠加全身参考鬼影及骨盆、双腕、双踝的参考和实际位置。从 20 种动作的 40 次仿真回放中选出 10 段，覆盖直行、弧线、转步、站立饮水、伸手保持、手势和伸展。所有片段均由同一份 9k 学生权重独立执行。展示回放允许笛卡尔偏差增大后继续运动，保留物理终止判断；画面下方报告每段五点平均误差。
 
