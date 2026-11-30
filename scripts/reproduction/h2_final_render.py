@@ -41,6 +41,9 @@ chosen = [
 scene = mj.MjSpec()
 for name in ["robot", "ghost"]:
     s = robot_spec()
+    for g in s.geoms:
+        if g.group == 0:
+            g.group = 3  # Hide collision shapes in the presentation scene.
     if name == "ghost":
         for g in s.geoms:
             g.material = ""
@@ -70,7 +73,23 @@ scene.worldbody.add_light(
 model = scene.compile()
 model.vis.global_.offwidth = 960
 model.vis.global_.offheight = 720
-model.vis.headlight.ambient[:] = 0.6
+model.vis.headlight.ambient[:] = 0.24
+model.vis.headlight.diffuse[:] = 0.48
+model.vis.headlight.specular[:] = 0.52
+model.light_dir[-1] = (-0.48, -0.40, -0.78)
+model.light_diffuse[-1] = (0.74, 0.78, 0.84)
+model.light_specular[-1] = (0.94, 0.97, 1.0)
+
+# The replay model is used only for drawing archived/simulated poses.
+shell_colors = {}
+for geom_id in range(model.ngeom):
+    body = model.body(model.geom_bodyid[geom_id]).name
+    if model.geom_group[geom_id] != 1 or model.geom_type[geom_id] != mj.mjtGeom.mjGEOM_MESH:
+        continue
+    if not body.startswith("robot_"):
+        continue
+    dark = body.endswith(("head_yaw_link", "hip_pitch_link", "wrist_yaw_link", "ankle_pitch_link"))
+    shell_colors[geom_id] = (0.18, 0.21, 0.25, 1) if dark else (0.70, 0.75, 0.80, 1)
 data = mj.MjData(model)
 idx = []
 for prefix in ["robot_", "ghost_"]:
@@ -185,6 +204,11 @@ with mj.Renderer(model, H, W) as ren:
                     data.qpos[idx[1][0]] += 1000
                 mj.mj_forward(model, data)
                 ren.update_scene(data, camera=cam)
+                for surface in ren.scene.geoms[:ren.scene.ngeom]:
+                    if surface.objtype == mj.mjtObj.mjOBJ_GEOM and surface.objid in shell_colors:
+                        surface.rgba[:] = shell_colors[surface.objid]
+                        surface.specular = 0.86
+                        surface.shininess = 0.58
                 if col:
                     for key, c in [
                         ("reference_xyz", (1, 0.13, 0.10, 1)),
