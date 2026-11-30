@@ -11,3 +11,9 @@ artifacts/*
 !artifacts/preparation_audit.json
 local.env
 MUJOCO_LOG.TXT
+
+# Local migration payload (checksums are versioned)
+/portable/*.tar.gz
+/.h2-env/
+/runtime_deps/**/*.pt
+/runtime_deps/**/*.npz

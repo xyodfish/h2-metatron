@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import fields
 import json
 import os
+import math
 from pathlib import Path
 import sys
 import time
@@ -20,6 +21,9 @@ from .input_builder import (
     SimulationState,
     build_motion_inputs,
 )
+from .initial_pelvis import SupportOdometry
+from .sensor_contract import heading_matrix
+from .held_hand import STANCE, append_held_hand_clips, correct_held_wrists
 from .model import MetatronStudent
 from .style_contract import StylePlan, sample_style_plan
 from .training_batch import TrainingBatch
@@ -34,6 +38,19 @@ CONDITIONABLE_BODIES = (
     "left_ankle_pitch_link",
     "right_ankle_pitch_link",
 )
+
+
+def corrected_teacher_goal(motion, frames, pelvis, horizon):
+    goal = motion.goal(frames, horizon).reshape(len(frames), horizon, -1)
+    velocity = (motion.root_p[frames] - pelvis) * 3.0
+    velocity[:, 2] = 0
+    velocity = velocity * (0.6 / velocity.norm(dim=-1, keepdim=True).clamp_min(0.6))
+    local = (heading_matrix(motion.root_R[frames]).mT @ velocity.unsqueeze(-1)).squeeze(-1)
+    times = torch.arange(1, horizon + 1, device=frames.device) * 0.02
+    goal[:, :, :3] += times[None, :, None] * local[:, None]
+    future_rotation = motion.root_R[motion.future_frames(frames, horizon)]
+    goal[:, :, 9:12] += (future_rotation.mT @ velocity[:, None, :, None]).squeeze(-1)
+    return goal.flatten(1)
 
 
 class _TrackedMotionView:
@@ -74,6 +91,11 @@ class H2MetatronMJLabRuntime:
         seed: int = 42,
         asset_root: Path | None = None,
         contract_path: Path = DEFAULT_CONTRACT,
+        evaluation_actor: str | None = None,
+        evaluation_clips: tuple[str, ...] | None = None,
+        evaluation_motion: tuple[Path, Path] | None = None,
+        randomized_eval: bool = False,
+        initial_pelvis: bool = False,
     ) -> None:
         if num_envs <= 0:
             raise ValueError("num_envs must be positive")
@@ -81,7 +103,15 @@ class H2MetatronMJLabRuntime:
         if not device.startswith("cuda") or not torch.cuda.is_available():
             raise RuntimeError("the real MJLab rollout requires a CUDA device")
 
+        self.initial_pelvis = initial_pelvis
         self.model = model
+        self.recovery_envs = 0
+        self.evaluation_body_indices = None
+        self.evaluation_motion = evaluation_motion
+        self.randomized_eval = randomized_eval
+        self.evaluation_masks = None
+        self.evaluation_clips = evaluation_clips
+        self.evaluation_actor = evaluation_actor
         self.num_envs = num_envs
         self.device = torch.device(device)
         self.seed = int(seed)
@@ -101,8 +131,32 @@ class H2MetatronMJLabRuntime:
             self.motion, int(self.recipe["tracked_body_count"])
         )
         self._initialize_episode_buffers()
+        self.base_termination = self.env.termination
+        self.env.termination = self._termination
+
+    def tracking_failure(self, positions, frames, episode_step):
+        motion = self.metatron_motion
+        ages = torch.arange(75, -1, -1, device=frames.device)
+        start = motion.clip_start[motion.clip_id[frames]]
+        history = torch.maximum(frames[:, None] - ages, start[:, None])
+        weights = torch.exp(-ages[-51:] / 10) * (1 - math.exp(-0.1))
+        weights[0] = math.exp(-5)
+        height = (motion.root_p[history, 2].unfold(-1, 51, 1) * weights).sum(-1).amin(-1)
+        delta = positions[:, :motion.body_p.shape[1]] - motion.body_p[frames]
+        distance = delta.norm(dim=-1)
+        upper = distance[:, self.conditionable_indices[:3]].amax(-1)
+        feet = delta[:, self.conditionable_indices[3:], 2].abs().amax(-1)
+        failed = torch.where(height < 0.5, (upper > 0.5) | (feet > 0.3), distance.amax(-1) > 0.25)
+        return failed & (episode_step >= 5)
+
+    def _termination(self, state, frame, episode_step):
+        base, reasons = self.base_termination(state, frame, episode_step)
+        positions = self.kinematics.forward(*state[:6])[0]
+        failed = self.tracking_failure(positions, frame, episode_step + 1)
+        return base | failed, {**reasons, "metatron_tracking_failure": failed}
 
     def _configure_external_runtime(self) -> None:
+        os.environ["XEE_SUPERMIMIC_STANDALONE"] = "1"
         selected = os.environ.get("XEE_SUPERMIMIC_EMBODIMENT")
         if selected not in (None, "h2"):
             raise ValueError(
@@ -172,7 +226,11 @@ class H2MetatronMJLabRuntime:
         kinematics = modules["Kinematics"](str(self.device))
         motion_path = (self.asset_root / self.contract["motion_data"]["path"]).resolve()
         family_path = (self.asset_root / self.contract["motion_data"]["families_path"]).resolve()
-        alignment_path = Path(args["alignment"]).resolve()
+        alignment_path = (self.asset_root / self.contract["motion_data"]["alignment_path"]).resolve()
+        if self.evaluation_motion:
+            if not self.evaluation_clips or self.evaluation_actor is None:
+                raise ValueError("alternate motion pack requires fixed evaluation clips")
+            motion_path, alignment_path = self.evaluation_motion
         self.motion = modules["MotionLib"].from_packed(
             str(motion_path),
             str(family_path),
@@ -180,6 +238,7 @@ class H2MetatronMJLabRuntime:
             kinematics,
             str(self.device),
             infer_foot_contacts=bool(args.get("infer_reference_contacts", False)),
+            **({"clip_suffixes": self.evaluation_clips} if self.evaluation_clips else {}),
         )
         action_path = (self.asset_root / self.contract["action_contract"]["path"]).resolve()
         self.action_contract = modules["AsymmetricTargetContract"](
@@ -187,7 +246,7 @@ class H2MetatronMJLabRuntime:
         )
         _require_equal(
             self.action_contract.metadata(),
-            checkpoint["action_contract"],
+            {**checkpoint["action_contract"], "path": str(action_path)},
             "active/Teacher action contract",
         )
         reward = modules["RewardCfg"].from_dict(checkpoint["reward_config"])
@@ -206,10 +265,19 @@ class H2MetatronMJLabRuntime:
             device=str(self.device),
             gamma=float(args["gamma"]),
             randomization=randomization,
+            eval_mode=self.evaluation_actor is not None,
+            randomized_eval=self.randomized_eval,
+            contact_labels=self.initial_pelvis,
         )
-        if "sampler_state" in checkpoint:
+        if "sampler_state" in checkpoint and not self.evaluation_clips:
             self.env.load_sampler_state(checkpoint["sampler_state"])
 
+        self.hand_clips = None
+        if self.initial_pelvis and (not self.evaluation_clips or STANCE in self.evaluation_clips):
+            angles = (-.24, -.12, .12, .24) if self.evaluation_actor is None else (-.18, .18)
+            self.hand_clips = append_held_hand_clips(self.motion, kinematics, joint_names, angles)
+            self.env.bin_G = torch.cat((self.env.bin_G, self.env.bin_G.new_zeros(len(self.hand_clips))))
+            self.env.bin_w_avg = torch.cat((self.env.bin_w_avg, self.env.bin_w_avg.mean().expand(len(self.hand_clips))))
         self.env.set_curriculum_iteration(int(checkpoint["iteration"]))
         all_ids = torch.arange(self.num_envs, device=self.device)
         self.env.reset(all_ids)
@@ -231,6 +299,11 @@ class H2MetatronMJLabRuntime:
     def _initialize_episode_buffers(self) -> None:
         count = self.num_envs
         device = self.device
+        if self.initial_pelvis:
+            self.odometry = SupportOdometry(count, device)
+            self.origin = torch.zeros(count, 3, device=device)
+            self.plane_to_initial = torch.eye(3, device=device).repeat(count, 1, 1)
+            self.previous_raw = torch.zeros(count, 31, device=device)
         self.teacher_history = torch.zeros(count, self.teacher_history_length, 105, device=device)
         self.joint_position_history = torch.zeros(count, 8, 31, device=device)
         self.joint_velocity_history = torch.zeros_like(self.joint_position_history)
@@ -249,6 +322,36 @@ class H2MetatronMJLabRuntime:
         self.previous_solution_features = torch.zeros(count, latent, device=device)
         self.previous_valid = torch.zeros(count, dtype=torch.bool, device=device)
 
+    def enable_straight_recovery(self, count, train_clips, held_clips):
+        if not 0 < count < self.num_envs:
+            raise ValueError("straight recovery requires a mixed environment batch")
+        self.recovery_envs = count
+        starts = self.motion.clip_start[train_clips]
+        excluded = torch.zeros_like(self.motion.clip_start, dtype=torch.bool)
+        excluded[held_clips] = True
+
+        def select_frames(ids):
+            targeted = ids < count
+            general_count = int((~targeted).sum())
+            frames = torch.empty_like(ids)
+            if general_count:
+                general, _ = self.env.sample_frames(general_count)
+                rejected = excluded[self.motion.clip_id[general]]
+                while rejected.any():
+                    general[rejected], _ = self.env.sample_frames(int(rejected.sum()))
+                    rejected = excluded[self.motion.clip_id[general]]
+                frames[~targeted] = general
+            n = len(ids) - general_count
+            frames[targeted] = starts[torch.randint(len(starts), (n,), device=self.device)] + torch.randint(6, (n,), device=self.device)
+            if self.hand_clips is not None:
+                held_hand = (ids >= count) & (ids < count + max(1, self.num_envs // 16))
+                chosen = torch.randint(len(self.hand_clips), (int(held_hand.sum()),), device=self.device)
+                frames[held_hand] = self.motion.clip_start[self.hand_clips[chosen]]
+            return frames
+
+        self.env.reset_frame_selector = select_frames
+        self.env.reset(torch.arange(self.num_envs, device=self.device))
+
     def _resample_episodes(self, indices: Tensor) -> None:
         count = int(indices.numel())
         if count == 0:
@@ -266,7 +369,9 @@ class H2MetatronMJLabRuntime:
         )
         _copy_rows(
             self.style_plan,
-            sample_style_plan(count, self.device, self.generator),
+            sample_style_plan(count, self.device, self.generator, **(
+                {"visible_frame_count_probabilities": (.50, .15, .15, .10, .07, .03)}
+                if self.initial_pelvis else {})),
             indices,
         )
         self.velocity_mask[indices] = (
@@ -289,9 +394,14 @@ class H2MetatronMJLabRuntime:
     def _sensor_snapshot(
         self, state: tuple[Tensor, ...], noisy_observation: Tensor
     ) -> dict[str, Tensor]:
-        rotation = state[1]
+        up = torch.nn.functional.normalize(-noisy_observation[:, 65:68], dim=-1)
+        roll = torch.atan2(up[:, 1], up[:, 2])
+        pitch = torch.atan2(-up[:, 0], up[:, 1:].norm(dim=-1))
+        cr, sr, cp, sp = roll.cos(), roll.sin(), pitch.cos(), pitch.sin()
+        rotation = torch.stack((cp, sp * sr, sp * cr, torch.zeros_like(cp), cr,
+                                -sr, -sp, cp * sr, cp * cr), dim=-1).reshape(-1, 3, 3)
         return {
-            "joint_position": noisy_observation[:, :31],
+            "joint_position": noisy_observation[:, :31] + self.mdp.default_q,
             "joint_velocity": noisy_observation[:, 31:62],
             "root_rotation": rotation,
             "gyro": noisy_observation[:, 62:65],
@@ -329,7 +439,8 @@ class H2MetatronMJLabRuntime:
 
     @torch.no_grad()
     def _collect_step(
-        self, *, profile_timing: bool = False, capture_transition: bool = False
+        self, *, profile_timing: bool = False, capture_transition: bool = False,
+        teacher_execution_mask: Tensor | None = None,
     ) -> tuple[TrainingBatch, dict[str, float], dict[str, Tensor] | None]:
         if profile_timing:
             torch.cuda.synchronize(self.device)
@@ -341,13 +452,69 @@ class H2MetatronMJLabRuntime:
         fresh = self.env.ep_step == 0
         fresh_ids = fresh.nonzero(as_tuple=False).squeeze(-1)
         self._resample_episodes(fresh_ids)
+        dense_ids = fresh_ids
+        if self.evaluation_actor is not None and dense_ids.numel():
+            dense = sample_target_plan(len(dense_ids), self.device, self.generator,
+                                       profile_probabilities=(1, 0, 0), stream_probability=1)
+            if self.evaluation_body_indices is not None:
+                hidden = [i for i in range(5) if i not in self.evaluation_body_indices]
+                dense.body_masks[:, :, hidden] = False
+                if 0 in hidden:
+                    dense.anchor_translation_masks.zero_()
+                    dense.anchor_rotation_masks.zero_()
+            if self.evaluation_masks is not None:
+                keep = self.evaluation_masks[dense_ids]
+                dense.body_masks.logical_and_(keep[:, None, :, None])
+                dense.anchor_translation_masks.logical_and_(keep[:, None, :1])
+                dense.anchor_rotation_masks.logical_and_(keep[:, None, :1])
+            _copy_rows(self.global_plan, dense, dense_ids)
+            self.local_plan.frame_masks[dense_ids] = False
+            self.style_plan.frame_masks[dense_ids] = False
+            self.velocity_mask[dense_ids] = False
+            self.episode_noise[dense_ids] = 0
+        if self.hand_clips is not None:
+            hand_ids = fresh_ids[self.motion.clip_id[self.env.f[fresh_ids]] >= self.hand_clips[0]]
+            if hand_ids.numel():
+                self.global_plan.frame_masks[hand_ids] = True
+                if self.evaluation_actor is None or self.evaluation_body_indices is None:
+                    self.global_plan.body_masks[hand_ids, :, :, 0] = True
+                self.global_plan.body_masks[hand_ids, :, :, 1] = False
+                self.global_plan.anchor_translation_masks[hand_ids] = self.global_plan.body_masks[hand_ids, :, :1, 0]
+                self.global_plan.anchor_rotation_masks[hand_ids] = False
+                self.local_plan.frame_masks[hand_ids] = False
+                self.style_plan.frame_masks[hand_ids] = False
+                self.velocity_mask[hand_ids] = False
+        observation = None
+        if self.initial_pelvis:
+            # The simulator registers the command frame once, as a scene editor would.
+            plane = self.env.dr.rotation[fresh_ids]
+            axes = heading_matrix(plane @ state[1][fresh_ids])
+            self.plane_to_initial[fresh_ids] = axes.mT @ plane
+            self.origin[fresh_ids] = state[0][fresh_ids]
+            self.previous_raw[fresh_ids] = 0
+            snapshot["last_action"] = self.previous_raw.clone()
+            estimated_xyz, estimated_rot = self.odometry.update(
+                self.kinematics, snapshot, self.conditionable_indices[-2:],
+                self.env.contacts[..., 0].bool(), fresh,
+            )
+            observation = (estimated_xyz[:, self.conditionable_indices],
+                           estimated_rot[:, self.conditionable_indices], self.origin, self.plane_to_initial)
         self._reset_histories(fresh_ids, snapshot, teacher_observation)
         active = ~fresh
         self.teacher_history[active] = self._append_history(
             self.teacher_history[active], teacher_observation[active]
         )
-        teacher_goal = self.motion.goal(self.env.f, self.teacher_goal_frames)
+        if self.initial_pelvis:
+            teacher_goal = corrected_teacher_goal(self.motion, self.env.f, state[0], self.teacher_goal_frames)
+        else:
+            teacher_goal = self.motion.goal(self.env.f, self.teacher_goal_frames)
         teacher_raw_action = self.teacher(self.teacher_history, teacher_goal)
+        hand_prompt = None
+        if self.hand_clips is not None:
+            hand_prompt = self.motion.clip_id[self.env.f] >= self.hand_clips[0]
+            indices = hand_prompt.nonzero().flatten()
+            if indices.numel():
+                teacher_raw_action = correct_held_wrists(self, state, teacher_raw_action, indices)
         if profile_timing:
             torch.cuda.synchronize(self.device)
 
@@ -391,8 +558,12 @@ class H2MetatronMJLabRuntime:
             self.local_plan,
             self.style_plan,
             self.velocity_mask,
+            episode_step=self.env.ep_step,
+            initial_pelvis_observation=observation,
+            current_command_mask=hand_prompt,
         )
-        self.model.update_normalizers(inputs.prior, inputs.posterior)
+        if self.evaluation_actor is None:
+            self.model.update_normalizers(inputs.prior, inputs.posterior)
         outputs = self.model(inputs.prior, self.episode_noise, inputs.posterior)
         if outputs.privileged_action is None or outputs.privileged_solution_features is None:
             raise RuntimeError("posterior rollout did not produce privileged outputs")
@@ -440,6 +611,15 @@ class H2MetatronMJLabRuntime:
             outputs.privileged_action,
         )
         execution_action = self.mdp.policy_action(execution_raw)
+        if self.evaluation_actor is not None:
+            raw = {"teacher": teacher_raw_action, "posterior": outputs.privileged_action,
+                   "prior": outputs.action}[self.evaluation_actor]
+            if teacher_execution_mask is not None:
+                raw = torch.where(teacher_execution_mask[:, None], teacher_raw_action, raw)
+            execution_raw = raw
+            execution_action = self.mdp.policy_action(raw)
+        if self.initial_pelvis:
+            self.previous_raw = execution_raw.detach().clone()
         calibration = self.env.xi[:, self.calibration_index]
         _, expected_qdes = self.action_contract.target_with_clamp(
             execution_action, calibration
@@ -500,6 +680,18 @@ class H2MetatronMJLabRuntime:
             ),
             "simulation_seconds": simulation_seconds if profile_timing else 0.0,
         }
+        if observation is not None:
+            metrics["held_hand_samples"] = int(hand_prompt.sum()) if hand_prompt is not None else 0
+            actual = body_position[:, self.conditionable_indices]
+            ref = reference_position[:, self.conditionable_indices]
+            def to_initial(points):
+                return (self.plane_to_initial[:, None] @ (points - self.origin[:, None]).unsqueeze(-1)).squeeze(-1)
+            metrics["five_point_estimation_error_cm"] = float((observation[0] - to_initial(actual)).norm(dim=-1).mean() * 100)
+            metrics["estimated_five_point_tracking_error_cm"] = float((observation[0] - to_initial(ref)).norm(dim=-1).mean() * 100)
+        if self.recovery_envs:
+            n = self.recovery_envs
+            deviation = (body_position[:n, :14] - self.motion.body_p[transition["f"][:n], :14]).norm(dim=-1).amax(-1)
+            metrics["straight_deviations"] = (~fresh[:n] & ~self.teacher_episode[:n] & (deviation >= .08) & (deviation < .25)).tolist()
         captured = None
         if capture_transition:
             captured = {
@@ -517,6 +709,9 @@ class H2MetatronMJLabRuntime:
                 )
             }
             captured["teacher_history"] = self.teacher_history.clone()
+            captured["tracking_failure"] = transition["terms"]["metatron_tracking_failure"].clone()
+            captured["plant_failure"] = transition["terms"]["track_lost_termination"].clone()
+            captured["nonfoot_ground"] = transition["terms"]["nonfoot_ground_termination"].clone()
             captured["teacher_goal"] = teacher_goal.clone()
             captured["teacher_raw_action"] = teacher_raw_action.clone()
 
@@ -548,12 +743,13 @@ class H2MetatronMJLabRuntime:
         return batch, metrics
 
     def collect_step_with_transition(
-        self, *, profile_timing: bool = False
+        self, *, profile_timing: bool = False, teacher_execution_mask: Tensor | None = None
     ) -> tuple[TrainingBatch, dict[str, float], dict[str, Tensor]]:
         """Collect one step and expose the exact physical transition for WM gates."""
         batch, metrics, transition = self._collect_step(
             profile_timing=profile_timing,
             capture_transition=True,
+            teacher_execution_mask=teacher_execution_mask,
         )
         if transition is None:
             raise RuntimeError("physical transition capture unexpectedly missing")
@@ -566,7 +762,8 @@ class H2MetatronMJLabRuntime:
         from src.tasks.supermimic.replay import PolicyReplay
 
         replay = PolicyReplay(
-            self.checkpoint,
+            {**self.checkpoint, "action_contract": self.action_contract.metadata()},
+            motion_files=[str(self.asset_root / self.contract["motion_data"]["path"])],
             device=str(self.device),
             randomized=False,
             seed=self.seed,

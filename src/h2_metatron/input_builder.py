@@ -150,6 +150,9 @@ def build_motion_inputs(
     velocity_command_mask: Tensor,
     *,
     dt: float = 0.02,
+    episode_step: Tensor | None = None,
+    current_command_mask: Tensor | None = None,
+    initial_pelvis_observation: tuple[Tensor, Tensor, Tensor, Tensor] | None = None,
 ) -> MetatronInputs:
     """Build all train-time inputs while keeping prior and posterior fields separate."""
     batch = frames.shape[0]
@@ -157,23 +160,36 @@ def build_motion_inputs(
         raise ValueError("velocity_command_mask must have shape [batch, 1]")
 
     clip_end = _clip_end_frames(motion, frames)
-    global_timed = rebase_target_frames(frames, clip_end, global_plan, dt)
-    local_timed = rebase_target_frames(frames, clip_end, local_plan, dt)
+    global_timed = rebase_target_frames(frames, clip_end, global_plan, dt, episode_step)
+    local_timed = rebase_target_frames(frames, clip_end, local_plan, dt, episode_step)
     effective_global = _effective_target_plan(global_plan, global_timed.frame_masks)
     effective_local = _effective_target_plan(local_plan, local_timed.frame_masks)
 
-    global_position = motion.body_p[global_timed.frames]
-    global_rotation = motion.body_R[global_timed.frames]
+    command_frames = global_timed.frames
+    if current_command_mask is not None:
+        command_frames = torch.where(current_command_mask[:, None], frames[:, None], command_frames)
+    global_position = motion.body_p[command_frames]
+    global_rotation = motion.body_R[command_frames]
     local_position = motion.body_p[local_timed.frames]
     local_rotation = motion.body_R[local_timed.frames]
-    global_features, global_masks = build_global_goal_features(
-        simulation.body_position,
-        simulation.body_rotation,
-        global_position,
-        global_rotation,
-        conditionable_tracked_indices,
-        effective_global,
-    )
+    if initial_pelvis_observation is None:
+        global_features, global_masks = build_global_goal_features(
+            simulation.body_position,
+            simulation.body_rotation,
+            global_position,
+            global_rotation,
+            conditionable_tracked_indices,
+            effective_global,
+        )
+    else:
+        from .initial_pelvis import encode_initial_pelvis_goals
+        estimated_xyz, estimated_rot, origin, plane_to_initial = initial_pelvis_observation
+        target_xyz = global_position[:, :, conditionable_tracked_indices] - origin[:, None, None]
+        target_xyz = (plane_to_initial[:, None, None] @ target_xyz.unsqueeze(-1)).squeeze(-1)
+        target_rot = plane_to_initial[:, None, None] @ global_rotation[:, :, conditionable_tracked_indices]
+        global_features, global_masks = encode_initial_pelvis_goals(
+            estimated_xyz, estimated_rot, target_xyz, target_rot, effective_global
+        )
     local_features, local_masks = build_local_goal_features(
         local_position,
         local_rotation,
@@ -199,7 +215,8 @@ def build_motion_inputs(
     )
     duration = (velocity_frames - frames).to(motion.root_p.dtype) * dt
     velocity_command = build_velocity_command(
-        simulation.root_rotation,
+        (simulation.body_rotation[:, 0] if initial_pelvis_observation is None else
+         plane_to_initial.mT @ estimated_rot[:, 0]),
         motion.root_p[frames],
         motion.root_p[velocity_frames],
         duration,

@@ -1,0 +1,92 @@
+[
+  {
+    "title": "直线行走",
+    "clip": "WEIZMANN/70/Slow_StraightShort(4)_stageii.npz",
+    "start": 0,
+    "time": 4.2,
+    "end": "window_end",
+    "mean": 12.422393031063587,
+    "video_start_s": 0.0
+  },
+  {
+    "title": "站立饮水",
+    "clip": "field_mocap/stand_drink002_chr01_gmr_online_qp/s0_c0",
+    "start": 30,
+    "time": 3.32,
+    "end": "clip_end",
+    "mean": 7.020437771229654,
+    "video_start_s": 4.2
+  },
+  {
+    "title": "左手伸出并保持",
+    "clip": "metatron_hold/left_+0.18",
+    "start": 0,
+    "time": 3.58,
+    "end": "clip_end",
+    "mean": 4.875768129243607,
+    "video_start_s": 7.52
+  },
+  {
+    "title": "右手伸出并保持",
+    "clip": "metatron_hold/right_-0.18",
+    "start": 0,
+    "time": 3.58,
+    "end": "clip_end",
+    "mean": 3.767524662042628,
+    "video_start_s": 11.12
+  },
+  {
+    "title": "晃动手臂",
+    "clip": "field_mocap/shake_hulu002_chr01_gmr_online_qp/s0_c0",
+    "start": 0,
+    "time": 4.2,
+    "end": "window_end",
+    "mean": 5.3902995246376575,
+    "video_start_s": 14.72
+  },
+  {
+    "title": "手势表达",
+    "clip": "HumanEva/S2/Gestures_1_stageii.npz",
+    "start": 0,
+    "time": 4.2,
+    "end": "window_end",
+    "mean": 13.532677284975703,
+    "video_start_s": 18.92
+  },
+  {
+    "title": "伸展",
+    "clip": "MoSh/50027/stretches_stageii.npz",
+    "start": 0,
+    "time": 4.2,
+    "end": "window_end",
+    "mean": 12.94099238825575,
+    "video_start_s": 23.12
+  },
+  {
+    "title": "直行起步",
+    "clip": "WEIZMANN/66/Slow_StraightShort(1)_stageii.npz",
+    "start": 0,
+    "time": 4.2,
+    "end": "window_end",
+    "mean": 10.719745168982161,
+    "video_start_s": 27.32
+  },
+  {
+    "title": "弧线行走",
+    "clip": "KIT/9/WalkInCounterClockwiseCircle03_stageii.npz",
+    "start": 0,
+    "time": 4.2,
+    "end": "window_end",
+    "mean": 11.464609328542041,
+    "video_start_s": 31.52
+  },
+  {
+    "title": "向左转步",
+    "clip": "ACCAD/Female1Walking_c3d/B10_-_walk_turn_left_(45)_stageii.npz",
+    "start": 0,
+    "time": 4.2,
+    "end": "window_end",
+    "mean": 12.145987881417115,
+    "video_start_s": 35.72
+  }
+]

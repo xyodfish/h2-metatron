@@ -61,6 +61,16 @@ def test_rebase_quantizes_and_clamps_at_clip_end() -> None:
     )
 
 
+def test_hidden_first_deadline_controls_countdown_and_rebase():
+    plan = sample_target_plan(1, "cpu", stream_probability=0)
+    plan.offsets_seconds[0] = torch.arange(1, 6) * 0.2
+    for step, deadline in ((0, 110), (1, 110), (9, 110), (10, 120)):
+        timed = rebase_target_frames(torch.tensor([100+step]), torch.tensor([200]),
+                                     plan, episode_step=torch.tensor([step]))
+        assert timed.frames[0, 0] == deadline
+        assert torch.isclose(timed.time_offsets[0, 0], torch.tensor((deadline-100-step)*0.02))
+
+
 def test_hidden_global_targets_cannot_change_features() -> None:
     batch, bodies = 2, 5
     current_position = torch.zeros(batch, bodies, 3)

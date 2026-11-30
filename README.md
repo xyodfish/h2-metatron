@@ -2,7 +2,9 @@
 
 Unitree H2 的正式 Metatron 训练主线。目标是从稀疏时序任务空间目标生成稳定、自然、可部署的31关节控制动作。
 
-本仓库只保存实现、配置、测试、训练元数据和小型评估产物。现有Teacher、motion pack、AnyBody基线和World Model仍由`xee-teleop-rl`只读提供，不复制进本仓库。
+项目目录包含最终五点学生、SuperMimic 教师、H2 动作包、机器人模型、MJLab 源码和可搬迁的运行环境。[换机、评估和重做最终视频](docs/REPRODUCTION_ZH.md)
+
+**项目于 2026-11-30 收尾，保留 9,000 轮五点学生作为仿真基线。** [最终展示、评估结论与保留文件](docs/FINAL_RESULTS_ZH.md)
 
 ## 固定边界
 
@@ -13,31 +15,14 @@ Unitree H2 的正式 Metatron 训练主线。目标是从稀疏时序任务空�
 - 第一版正确闭环不依赖World Model；
 - AnyBody只作为冻结评估基线。
 
-## 外部资产
+## 运行收尾版本
 
-默认从相邻目录`../xee-teleop-rl`读取，也可以显式指定：
-
-```bash
-export XEE_TELEOP_RL_ROOT=/home/xiayu/Workspace/xee-teleop-rl
-```
-
-运行资产审计：
+从项目根目录执行。迁移时请带上整个目录，Git 忽略的大文件列在 [SHA-256 清单](portable/SHA256SUMS)。
 
 ```bash
-XEE_SUPERMIMIC_EMBODIMENT=h2 \
-PYTHONPATH="$XEE_TELEOP_RL_ROOT/rl_training/mjlab:src" \
-/home/xiayu/miniconda3/envs/AMP_mjlab/bin/python -m h2_metatron.asset_audit \
-  --output artifacts/preparation_audit.json
+./scripts/restore-environment.sh
+./scripts/h2-python -m h2_metatron.asset_audit --runtime-only
+./scripts/h2-python scripts/reproduction/h2_metatron_weekend_heldout.py
 ```
 
-正式P5训练由可恢复的systemd user unit运行：
-
-```bash
-./run_p5_formal.sh start
-./run_p5_formal.sh status
-./run_p5_formal.sh logs
-```
-
-默认合同为1024环境、32步、WM4、BF16、fused Adam、12820 updates。停止信号会在当前update边界保存原子checkpoint；恢复时重建MJLab物理世界并恢复模型、optimizer、normalizer、RNG、目标采样generator和motion sampler状态。
-
-资产审计通过只代表可以开始实现，不代表允许长训。详细门禁见[执行计划](docs/PLAN_ZH.md)。
+正式训练使用 1024 个真实 MJLab 环境、32 步、BF16 和 fused Adam，共完成 12,820 次更新。复现指南列出了重新训练的独立运行名、固定评估和渲染命令。[历史执行计划](docs/PLAN_ZH.md)

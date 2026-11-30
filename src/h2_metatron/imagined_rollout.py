@@ -47,6 +47,7 @@ class MetatronImaginedRollout:
             & (env.f + self.max_steps < clip_end)
             & (env.ep_step + self.max_steps < env.max_episode_steps)
         )
+        active[:runtime.recovery_envs] = False
         indices = active.nonzero(as_tuple=False).squeeze(-1)
         if indices.numel() == 0:
             return [], {"active_envs": 0.0, "imagined_steps": 0.0}
@@ -77,18 +78,17 @@ class MetatronImaginedRollout:
 
         batches: list[TrainingBatch] = []
         qdes_max = 0.0
-        from src.tasks.supermimic.randomization import advance_context
+        from src.tasks.supermimic.randomization import advance_context, sample_feedback_delay
 
-        for _ in range(self.max_steps):
-            teacher_observation = runtime.mdp.add_noise(
-                runtime.mdp.obs(
-                    state,
-                    previous_action,
-                    xi,
-                    frames,
-                    imu_mount_rotation,
-                )
-            )
+        for offset in range(self.max_steps):
+            if offset == 0:
+                observation = env.observation(state)
+            elif env.dr.cfg.enabled and env.dr.cfg.feedback_delay_s_range[1] > 0:
+                delay = sample_feedback_delay(env.feedback_delay_s, env.dr.cfg)
+                observation = runtime.mdp.feedback_obs(previous_state, state, delay, previous_action, xi, frames, imu_mount_rotation)
+            else:
+                observation = runtime.mdp.obs(state, previous_action, xi, frames, imu_mount_rotation)
+            teacher_observation = runtime.mdp.add_noise(observation)
             snapshot = runtime._sensor_snapshot(state, teacher_observation)
             teacher_history = _append(teacher_history, teacher_observation)
             teacher_goal = runtime.motion.goal(frames, runtime.teacher_goal_frames)
@@ -97,6 +97,11 @@ class MetatronImaginedRollout:
                 runtime.kinematics.forward(*state[:6])
             )
             tracked = int(runtime.recipe["tracked_body_count"])
+            if offset:
+                failed = runtime.tracking_failure(body_position, frames, env.ep_step + offset)
+                indices = indices[~failed[indices]]
+                if indices.numel() == 0:
+                    break
             simulation = SimulationState(
                 body_position=body_position[:, :tracked],
                 body_rotation=body_rotation[:, :tracked],
@@ -129,6 +134,7 @@ class MetatronImaginedRollout:
                 local_plan,
                 style_plan,
                 velocity_mask,
+                episode_step=env.ep_step + offset,
             )
             outputs = runtime.model(inputs.prior, episode_noise, inputs.posterior)
             if (
@@ -147,10 +153,6 @@ class MetatronImaginedRollout:
                 previous_valid=previous_valid.clone(),
             )
             selected_batch = index_batch(full_batch, indices)
-            runtime.model.update_normalizers(
-                selected_batch.prior,
-                selected_batch.posterior,
-            )
             batches.append(selected_batch)
             previous_privileged_action = outputs.privileged_action
             previous_solution_features = outputs.privileged_solution_features
@@ -178,6 +180,7 @@ class MetatronImaginedRollout:
                 xi[:, runtime.calibration_index],
             )
             qdes_max = max(qdes_max, float(q_des.abs().max()))
+            previous_state = state
             state = self.world_model.step(state, q_des, xi)
             xi = advance_context(xi, env.dr.cfg, execution_action)
             frames = torch.minimum(frames + 1, frame_limit)

@@ -2,11 +2,11 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PYTHON="/home/xiayu/miniconda3/envs/AMP_mjlab/bin/python"
-RUN_NAME="h2_metatron_p5_wm4_seed42"
+PYTHON="${H2_PYTHON:-$ROOT/.h2-env/bin/python}"
+RUN_NAME="${H2_RUN_NAME:-h2_metatron_p5_initial_pelvis_reproduction_seed42}"
 RUN_DIR="$ROOT/runs/$RUN_NAME"
 LOG_DIR="$ROOT/logs"
-LOG_FILE="$LOG_DIR/p5_formal.log"
+LOG_FILE="$LOG_DIR/$RUN_NAME.log"
 UNIT="h2-metatron-p5.service"
 
 mkdir -p "$LOG_DIR"
@@ -25,14 +25,16 @@ worker() {
     fi
 
     set +e
-    PYTHONPATH="$ROOT/src" "$PYTHON" -m h2_metatron.p5_train \
+    PATH="$(dirname "$PYTHON"):$PATH" PYTHONPATH="$ROOT/src:$ROOT/runtime_deps/mjlab_core" "$PYTHON" -m h2_metatron.p5_train \
       --run-name "$RUN_NAME" \
       --target-updates 12820 \
+      --straight-recovery-envs 128 \
       --num-envs 1024 \
       --rollout-steps 32 \
       --minibatch-size 1024 \
       --mini-epochs 2 \
-      --imagined-steps 4 \
+      --initial-pelvis \
+      --imagined-steps 0 \
       --save-interval 500 \
       --seed 42 \
       "${resume[@]}"
@@ -62,10 +64,11 @@ case "${1:-status}" in
     systemctl --user reset-failed "$UNIT" 2>/dev/null || true
     systemd-run --user \
       --unit="${UNIT%.service}" \
+      --setenv="H2_PYTHON=$PYTHON" --setenv="H2_RUN_NAME=$RUN_NAME" \
       --property="WorkingDirectory=$ROOT" \
       --property="StandardOutput=append:$LOG_FILE" \
       --property="StandardError=append:$LOG_FILE" \
-      "$0" worker
+      "$ROOT/run_p5_formal.sh" worker
     echo "started: unit=$UNIT log=$LOG_FILE"
     ;;
   worker)
@@ -79,6 +82,12 @@ case "${1:-status}" in
     ;;
   logs)
     tail -n 160 "$LOG_FILE"
+    ;;
+  validate)
+    cd "$ROOT"
+    checkpoint="${2:?supply a numbered checkpoint path}"
+    PATH="$(dirname "$PYTHON"):$PATH" PYTHONPATH="$ROOT/src:$ROOT/runtime_deps/mjlab_core" "$PYTHON" -m h2_metatron.evaluate "$checkpoint" \
+      --output "${checkpoint%.pt}.full_five.json"
     ;;
   stop)
     if is_running; then

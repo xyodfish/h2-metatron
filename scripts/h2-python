@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root"
+export XEE_SUPERMIMIC_EMBODIMENT=h2 XEE_SUPERMIMIC_H2_TRACK_HEAD=1 XEE_SUPERMIMIC_STANDALONE=1
+export PYTHONNOUSERSITE=1 MUJOCO_GL=egl
+export XEE_TELEOP_RL_ROOT="$root/runtime_deps"
+export PYTHONPATH="$root/src:$root/runtime_deps/rl_training/mjlab:$root/runtime_deps/mjlab_core"
+python_bin="${H2_PYTHON:-$root/.h2-env/bin/python}"
+export PATH="$(dirname "$python_bin"):$PATH"
+exec "$python_bin" "$@"

@@ -181,6 +181,7 @@ def rebase_target_frames(
     clip_end_frames: Tensor,
     plan: TargetPlan,
     dt: float = 0.02,
+    episode_step: Tensor | None = None,
 ) -> TimedTargetFrames:
     if current_frames.ndim != 1 or clip_end_frames.shape != current_frames.shape:
         raise ValueError("current_frames and clip_end_frames must be 1D and aligned")
@@ -189,8 +190,10 @@ def rebase_target_frames(
         raise ValueError("target plan batch does not match frames")
 
     offset_frames = (plan.offsets_seconds / dt).round().long().clamp_min(1)
+    phase = 0 if episode_step is None else episode_step.remainder(offset_frames[:, 0])
+    anchor = current_frames - phase
     frames = torch.minimum(
-        current_frames[:, None] + offset_frames, clip_end_frames[:, None]
+        anchor[:, None] + offset_frames, clip_end_frames[:, None]
     )
     time_offsets = (frames - current_frames[:, None]).to(plan.offsets_seconds.dtype) * dt
     valid = frames > current_frames[:, None]
@@ -245,6 +248,7 @@ def build_global_goal_features(
     target_rotation: Tensor,
     conditionable_tracked_indices: Tensor,
     plan: TargetPlan,
+    *, current_ground: Tensor | None = None, target_ground: Tensor | None = None,
 ) -> tuple[Tensor, Tensor]:
     """Official body-relative, independently grounded global target features."""
     _validate_pose_inputs(
@@ -258,8 +262,10 @@ def build_global_goal_features(
     indices = conditionable_tracked_indices.to(
         device=current_position.device, dtype=torch.long
     )
-    current_ground = current_position[..., 2].amin(dim=-1, keepdim=True)
-    target_ground = target_position[..., 2].amin(dim=-1, keepdim=True)
+    if current_ground is None:
+        current_ground = current_position[..., 2].amin(dim=-1, keepdim=True)
+    if target_ground is None:
+        target_ground = target_position[..., 2].amin(dim=-1, keepdim=True)
     grounded_current = current_position.clone()
     grounded_target = target_position.clone()
     grounded_current[..., 2] -= current_ground

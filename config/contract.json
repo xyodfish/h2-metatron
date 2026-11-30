@@ -23,6 +23,8 @@
   "motion_data": {
     "path": "experiments/h2_supermimic_v1/derived/h2_supermimic_train_contact_repair_v1.npz",
     "sha256": "5d80a9b37dec75a78603f8f868835e11d02f928e5422071ea4a01045fa964c1e",
+    "alignment_sha256": "73293f92c41033d4b849ca63f15a98065b9b760d1b63e79b237cf68655c407ab",
+    "alignment_path": "experiments/h2_supermimic_v1/H2_SUPERMIMIC_CONTACT_REPAIR_GROUND_ALIGNMENT.json",
     "families_path": "experiments/h2_supermimic_v1/derived/h2_supermimic_train_contact_repair_v1.families.json",
     "families_sha256": "9cebda3f5e92df0fb9d049e9fbb590e582f924ee58b6812600abda19cfa95056",
     "clip_count": 3110,
@@ -89,10 +91,10 @@
     "real_anchor_steps": 1,
     "maximum_imagined_steps": 4,
     "validation_backend": "real_mjlab_only",
-    "independent_gate": "artifacts/p4/metatron_world_model_v1/gate_seed43.json"
+    "independent_gate": "artifacts/p4/metatron_world_model_v1/gate_v2_final_seed43.json"
   },
   "p5_training": {
-    "run_name": "h2_metatron_p5_wm4_seed42",
+    "run_name": "h2_metatron_p5_v2_seed42",
     "target_updates": 12820,
     "target_transitions": 420085760,
     "num_envs": 1024,

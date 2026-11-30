@@ -1,0 +1,2439 @@
+{
+  "iteration": 9000,
+  "clips": {
+    "stand": "TCDHands/ExperimentDatabase/TPoseFingers_stageii.npz",
+    "straight": "WEIZMANN/66/Slow_StraightShort(1)_stageii.npz",
+    "turn": "KIT/9/WalkInCounterClockwiseCircle03_stageii.npz",
+    "stand_recovery": "KIT/421/push_recovery_stand_back06_stageii.npz",
+    "turn_left": "ACCAD/Female1Walking_c3d/B10_-_walk_turn_left_(45)_stageii.npz",
+    "sidewalk": "Transitions/mazen_c3d/walksideways_walk_stageii.npz",
+    "straight_69_1": "WEIZMANN/69/Slow_StraightShort(1)_stageii.npz",
+    "straight_69_2": "WEIZMANN/69/Slow_StraightShort(2)_stageii.npz",
+    "straight_69_3": "WEIZMANN/69/Slow_StraightShort(3)_stageii.npz",
+    "straight_70_1": "WEIZMANN/70/Slow_StraightShort(1)_stageii.npz",
+    "straight_70_3": "WEIZMANN/70/Slow_StraightShort(3)_stageii.npz",
+    "straight_70_4": "WEIZMANN/70/Slow_StraightShort(4)_stageii.npz",
+    "metatron_hold/left_-0.18": "metatron_hold/left_-0.18",
+    "metatron_hold/left_+0.18": "metatron_hold/left_+0.18",
+    "metatron_hold/right_-0.18": "metatron_hold/right_-0.18",
+    "metatron_hold/right_+0.18": "metatron_hold/right_+0.18"
+  },
+  "cases": [
+    {
+      "case": "stand",
+      "actor": "teacher",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 0.2,
+      "completed": false,
+      "error_cm": [
+        3.210949659347534,
+        3.2835845947265625,
+        3.0786805152893066,
+        2.5197041034698486,
+        10.1151123046875
+      ],
+      "visible_error_cm": 4.441606235504151,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.15256232023239136
+    },
+    {
+      "case": "straight",
+      "actor": "teacher",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        8.192707061767578,
+        10.01929759979248,
+        9.694290161132812,
+        13.771120071411133,
+        11.509082794189453
+      ],
+      "visible_error_cm": 10.637299537658691,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05460216477513313
+    },
+    {
+      "case": "turn",
+      "actor": "teacher",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        4.473238945007324,
+        6.301094055175781,
+        4.787720203399658,
+        4.703732013702393,
+        7.659297466278076
+      ],
+      "visible_error_cm": 5.585016536712646,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05207987129688263
+    },
+    {
+      "case": "stand_recovery",
+      "actor": "teacher",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 1.68,
+      "completed": false,
+      "error_cm": [
+        5.813392639160156,
+        5.044266223907471,
+        5.489748001098633,
+        2.0545413494110107,
+        5.742533206939697
+      ],
+      "visible_error_cm": 4.8288962841033936,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05549067258834839
+    },
+    {
+      "case": "turn_left",
+      "actor": "teacher",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        4.435634136199951,
+        6.025894641876221,
+        5.1035003662109375,
+        7.012234687805176,
+        4.48415994644165
+      ],
+      "visible_error_cm": 5.4122847557067875,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.06039227545261383
+    },
+    {
+      "case": "sidewalk",
+      "actor": "teacher",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 1.7,
+      "completed": false,
+      "error_cm": [
+        8.021812438964844,
+        7.921745777130127,
+        6.257984638214111,
+        12.094978332519531,
+        10.079936027526855
+      ],
+      "visible_error_cm": 8.875291442871093,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.07331632077693939
+    },
+    {
+      "case": "straight_69_1",
+      "actor": "teacher",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        4.247679710388184,
+        3.9492204189300537,
+        5.2768144607543945,
+        8.83122730255127,
+        7.054898262023926
+      ],
+      "visible_error_cm": 5.871968030929565,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05572495609521866
+    },
+    {
+      "case": "straight_69_2",
+      "actor": "teacher",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 1.66,
+      "completed": false,
+      "error_cm": [
+        5.098423004150391,
+        5.765261650085449,
+        5.441032886505127,
+        9.596090316772461,
+        6.454377174377441
+      ],
+      "visible_error_cm": 6.4710370063781735,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.055213090032339096
+    },
+    {
+      "case": "straight_69_3",
+      "actor": "teacher",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        6.505588054656982,
+        6.884238243103027,
+        7.482141971588135,
+        6.10751485824585,
+        9.482545852661133
+      ],
+      "visible_error_cm": 7.292405796051026,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05466846376657486
+    },
+    {
+      "case": "straight_70_1",
+      "actor": "teacher",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        5.631745338439941,
+        5.900146484375,
+        5.088648319244385,
+        9.35677433013916,
+        4.631152153015137
+      ],
+      "visible_error_cm": 6.121693325042725,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05812796950340271
+    },
+    {
+      "case": "straight_70_3",
+      "actor": "teacher",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        6.231935977935791,
+        8.126079559326172,
+        6.0028910636901855,
+        4.4275970458984375,
+        11.85556411743164
+      ],
+      "visible_error_cm": 7.328813552856445,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.0570259690284729
+    },
+    {
+      "case": "straight_70_4",
+      "actor": "teacher",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 0.78,
+      "completed": false,
+      "error_cm": [
+        5.689315319061279,
+        4.661929130554199,
+        6.430665493011475,
+        8.07974910736084,
+        6.892574787139893
+      ],
+      "visible_error_cm": 6.350846767425537,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.0703815296292305
+    },
+    {
+      "case": "metatron_hold/left_-0.18",
+      "actor": "teacher",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        7.003507614135742,
+        3.2347350120544434,
+        4.9077839851379395,
+        1.8951928615570068,
+        2.0146920680999756
+      ],
+      "visible_error_cm": 3.8111823081970213,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05466281995177269
+    },
+    {
+      "case": "metatron_hold/left_+0.18",
+      "actor": "teacher",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        7.1348114013671875,
+        4.620749473571777,
+        5.1251678466796875,
+        1.912778377532959,
+        2.816957712173462
+      ],
+      "visible_error_cm": 4.322092962265015,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05440579354763031
+    },
+    {
+      "case": "metatron_hold/right_-0.18",
+      "actor": "teacher",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        6.631712913513184,
+        3.264847755432129,
+        3.4905736446380615,
+        1.8129061460494995,
+        2.8153457641601562
+      ],
+      "visible_error_cm": 3.603077244758606,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.054506830871105194
+    },
+    {
+      "case": "metatron_hold/right_+0.18",
+      "actor": "teacher",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        6.708461284637451,
+        3.3977272510528564,
+        6.478381156921387,
+        1.8331025838851929,
+        3.028866767883301
+      ],
+      "visible_error_cm": 4.289307808876037,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.0571029968559742
+    },
+    {
+      "case": "stand",
+      "actor": "posterior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 0.16,
+      "completed": false,
+      "error_cm": [
+        2.7362277507781982,
+        3.020230770111084,
+        2.035295009613037,
+        2.451000452041626,
+        11.098739624023438
+      ],
+      "visible_error_cm": 4.268298721313476,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.15387994050979614
+    },
+    {
+      "case": "straight",
+      "actor": "posterior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        8.928877830505371,
+        9.52662467956543,
+        10.484341621398926,
+        12.870123863220215,
+        13.497187614440918
+      ],
+      "visible_error_cm": 11.061431121826171,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05743592977523804
+    },
+    {
+      "case": "turn",
+      "actor": "posterior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        4.532110214233398,
+        6.94791841506958,
+        6.507461071014404,
+        8.817421913146973,
+        8.321737289428711
+      ],
+      "visible_error_cm": 7.0253297805786135,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.054940115660429
+    },
+    {
+      "case": "stand_recovery",
+      "actor": "posterior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 1.62,
+      "completed": false,
+      "error_cm": [
+        5.861338138580322,
+        7.099421977996826,
+        9.385133743286133,
+        1.9130622148513794,
+        5.521115303039551
+      ],
+      "visible_error_cm": 5.956014275550842,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05834367498755455
+    },
+    {
+      "case": "turn_left",
+      "actor": "posterior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        6.553979873657227,
+        9.40831184387207,
+        6.107265949249268,
+        9.418514251708984,
+        7.597192287445068
+      ],
+      "visible_error_cm": 7.817052841186523,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.06390679627656937
+    },
+    {
+      "case": "sidewalk",
+      "actor": "posterior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 1.04,
+      "completed": false,
+      "error_cm": [
+        5.843676567077637,
+        11.893523216247559,
+        4.230292797088623,
+        13.183172225952148,
+        9.596607208251953
+      ],
+      "visible_error_cm": 8.949454402923584,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.08121757209300995
+    },
+    {
+      "case": "straight_69_1",
+      "actor": "posterior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 2.66,
+      "completed": false,
+      "error_cm": [
+        7.143828868865967,
+        6.8405609130859375,
+        6.8433003425598145,
+        12.450870513916016,
+        7.831801891326904
+      ],
+      "visible_error_cm": 8.222072505950928,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.06093158945441246
+    },
+    {
+      "case": "straight_69_2",
+      "actor": "posterior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 2.4,
+      "completed": false,
+      "error_cm": [
+        8.237683296203613,
+        10.190659523010254,
+        8.234281539916992,
+        11.213834762573242,
+        10.543933868408203
+      ],
+      "visible_error_cm": 9.684078598022461,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.057846684008836746
+    },
+    {
+      "case": "straight_69_3",
+      "actor": "posterior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 1.18,
+      "completed": false,
+      "error_cm": [
+        7.937351703643799,
+        8.216896057128906,
+        8.469734191894531,
+        7.5057902336120605,
+        6.226211071014404
+      ],
+      "visible_error_cm": 7.67119665145874,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.056455351412296295
+    },
+    {
+      "case": "straight_70_1",
+      "actor": "posterior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 1.64,
+      "completed": false,
+      "error_cm": [
+        5.400929927825928,
+        8.96837329864502,
+        3.9581642150878906,
+        8.551569938659668,
+        5.642471790313721
+      ],
+      "visible_error_cm": 6.504301834106445,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05998137220740318
+    },
+    {
+      "case": "straight_70_3",
+      "actor": "posterior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 1.58,
+      "completed": false,
+      "error_cm": [
+        6.566712856292725,
+        5.732351779937744,
+        4.4151530265808105,
+        7.800539493560791,
+        9.674520492553711
+      ],
+      "visible_error_cm": 6.837855529785156,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05796961858868599
+    },
+    {
+      "case": "straight_70_4",
+      "actor": "posterior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 0.74,
+      "completed": false,
+      "error_cm": [
+        6.943874835968018,
+        7.445744037628174,
+        5.824945449829102,
+        8.884607315063477,
+        5.997690677642822
+      ],
+      "visible_error_cm": 7.019372463226318,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.06988309323787689
+    },
+    {
+      "case": "metatron_hold/left_-0.18",
+      "actor": "posterior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        6.155269622802734,
+        4.78713846206665,
+        6.191690444946289,
+        2.0466954708099365,
+        2.7823119163513184
+      ],
+      "visible_error_cm": 4.392621183395386,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.051762890070676804
+    },
+    {
+      "case": "metatron_hold/left_+0.18",
+      "actor": "posterior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        6.377496719360352,
+        7.6515607833862305,
+        6.782303333282471,
+        1.918207049369812,
+        3.1343634128570557
+      ],
+      "visible_error_cm": 5.172786259651184,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05104539170861244
+    },
+    {
+      "case": "metatron_hold/right_-0.18",
+      "actor": "posterior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        6.163203716278076,
+        5.086479187011719,
+        3.7917778491973877,
+        1.9197603464126587,
+        3.115738868713379
+      ],
+      "visible_error_cm": 4.015391993522644,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05260820686817169
+    },
+    {
+      "case": "metatron_hold/right_+0.18",
+      "actor": "posterior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        6.496555328369141,
+        5.739491939544678,
+        9.004714012145996,
+        1.8132151365280151,
+        3.401644706726074
+      ],
+      "visible_error_cm": 5.291124224662781,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.0540885291993618
+    },
+    {
+      "case": "stand",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 0.16,
+      "completed": false,
+      "error_cm": [
+        2.7361955642700195,
+        3.019615650177002,
+        2.034236431121826,
+        2.4504473209381104,
+        11.093069076538086
+      ],
+      "visible_error_cm": 4.266712808609009,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.1538805067539215
+    },
+    {
+      "case": "straight",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        9.045207023620605,
+        9.86287784576416,
+        10.884978294372559,
+        13.366194725036621,
+        15.214028358459473
+      ],
+      "visible_error_cm": 11.674657249450684,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.054450638592243195
+    },
+    {
+      "case": "turn",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        4.751361846923828,
+        7.787064552307129,
+        6.0898356437683105,
+        9.917688369750977,
+        8.344195365905762
+      ],
+      "visible_error_cm": 7.378029155731201,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05770852789282799
+    },
+    {
+      "case": "stand_recovery",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 1.62,
+      "completed": false,
+      "error_cm": [
+        5.907410144805908,
+        7.072819232940674,
+        9.531805992126465,
+        1.9321502447128296,
+        5.6302618980407715
+      ],
+      "visible_error_cm": 6.01488950252533,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.058407992124557495
+    },
+    {
+      "case": "turn_left",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 0.6,
+      "completed": false,
+      "error_cm": [
+        4.084769248962402,
+        5.61359167098999,
+        5.092162132263184,
+        8.840742111206055,
+        2.8039331436157227
+      ],
+      "visible_error_cm": 5.287039661407471,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.06912541389465332
+    },
+    {
+      "case": "sidewalk",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 0.7,
+      "completed": false,
+      "error_cm": [
+        5.713521957397461,
+        13.525765419006348,
+        2.922088384628296,
+        13.319479942321777,
+        7.969887733459473
+      ],
+      "visible_error_cm": 8.69014868736267,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.08632134646177292
+    },
+    {
+      "case": "straight_69_1",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 2.16,
+      "completed": false,
+      "error_cm": [
+        6.7067108154296875,
+        6.48823356628418,
+        6.3462910652160645,
+        10.472193717956543,
+        7.316614151000977
+      ],
+      "visible_error_cm": 7.46600866317749,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05723277106881142
+    },
+    {
+      "case": "straight_69_2",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        10.383781433105469,
+        11.568583488464355,
+        8.984882354736328,
+        14.779889106750488,
+        11.917577743530273
+      ],
+      "visible_error_cm": 11.526942825317382,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05852043256163597
+    },
+    {
+      "case": "straight_69_3",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 1.14,
+      "completed": false,
+      "error_cm": [
+        8.451869010925293,
+        8.537749290466309,
+        9.006231307983398,
+        7.418481826782227,
+        6.979476451873779
+      ],
+      "visible_error_cm": 8.078761577606201,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05653344839811325
+    },
+    {
+      "case": "straight_70_1",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 1.58,
+      "completed": false,
+      "error_cm": [
+        5.988457679748535,
+        9.735175132751465,
+        4.5803375244140625,
+        8.378238677978516,
+        6.483439922332764
+      ],
+      "visible_error_cm": 7.033129787445068,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05967629328370094
+    },
+    {
+      "case": "straight_70_3",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 1.58,
+      "completed": false,
+      "error_cm": [
+        6.989817142486572,
+        5.679698467254639,
+        5.03480339050293,
+        8.66870403289795,
+        9.935731887817383
+      ],
+      "visible_error_cm": 7.261750984191894,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05826771631836891
+    },
+    {
+      "case": "straight_70_4",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 0.74,
+      "completed": false,
+      "error_cm": [
+        6.983403205871582,
+        7.125742435455322,
+        5.898431777954102,
+        8.967855453491211,
+        6.07818603515625
+      ],
+      "visible_error_cm": 7.0107237815856935,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.06985785067081451
+    },
+    {
+      "case": "metatron_hold/left_-0.18",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        6.155543804168701,
+        4.7879486083984375,
+        6.190991401672363,
+        2.0463569164276123,
+        2.7813560962677
+      ],
+      "visible_error_cm": 4.392439365386963,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05175884813070297
+    },
+    {
+      "case": "metatron_hold/left_+0.18",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        6.376813888549805,
+        7.651568412780762,
+        6.752443790435791,
+        1.9175106287002563,
+        3.110189914703369
+      ],
+      "visible_error_cm": 5.161705327033997,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.051054228097200394
+    },
+    {
+      "case": "metatron_hold/right_-0.18",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        6.163577556610107,
+        5.090543746948242,
+        3.7889208793640137,
+        1.919460654258728,
+        3.115015983581543
+      ],
+      "visible_error_cm": 4.015503764152527,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05260876938700676
+    },
+    {
+      "case": "metatron_hold/right_+0.18",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        6.497398853302002,
+        5.753873825073242,
+        9.003257751464844,
+        1.8131636381149292,
+        3.401066541671753
+      ],
+      "visible_error_cm": 5.293752121925354,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.054070744663476944
+    },
+    {
+      "case": "stand",
+      "actor": "prior",
+      "visible": [
+        0
+      ],
+      "seconds": 0.16,
+      "completed": false,
+      "error_cm": [
+        2.7328414916992188,
+        2.9982240200042725,
+        2.0258312225341797,
+        2.437962293624878,
+        10.887530326843262
+      ],
+      "visible_error_cm": 2.7328414916992188,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.15391676127910614
+    },
+    {
+      "case": "straight",
+      "actor": "prior",
+      "visible": [
+        0
+      ],
+      "seconds": 1.4,
+      "completed": false,
+      "error_cm": [
+        7.583752632141113,
+        7.245397567749023,
+        10.711567878723145,
+        10.637173652648926,
+        10.705558776855469
+      ],
+      "visible_error_cm": 7.583752632141113,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.06153642386198044
+    },
+    {
+      "case": "turn",
+      "actor": "prior",
+      "visible": [
+        0
+      ],
+      "seconds": 0.94,
+      "completed": false,
+      "error_cm": [
+        5.044950008392334,
+        4.76922082901001,
+        6.256103992462158,
+        3.7915589809417725,
+        6.335948467254639
+      ],
+      "visible_error_cm": 5.044950008392334,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05444040149450302
+    },
+    {
+      "case": "stand_recovery",
+      "actor": "prior",
+      "visible": [
+        0
+      ],
+      "seconds": 1.58,
+      "completed": false,
+      "error_cm": [
+        5.596596717834473,
+        7.698430061340332,
+        10.16524887084961,
+        1.8079984188079834,
+        5.612914085388184
+      ],
+      "visible_error_cm": 5.596596717834473,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.058318302035331726
+    },
+    {
+      "case": "turn_left",
+      "actor": "prior",
+      "visible": [
+        0
+      ],
+      "seconds": 0.58,
+      "completed": false,
+      "error_cm": [
+        4.95088005065918,
+        5.586390495300293,
+        5.651596546173096,
+        8.670838356018066,
+        2.7754154205322266
+      ],
+      "visible_error_cm": 4.95088005065918,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.06836214661598206
+    },
+    {
+      "case": "sidewalk",
+      "actor": "prior",
+      "visible": [
+        0
+      ],
+      "seconds": 0.26,
+      "completed": false,
+      "error_cm": [
+        5.3473734855651855,
+        8.696977615356445,
+        5.9119954109191895,
+        7.561838150024414,
+        5.104214668273926
+      ],
+      "visible_error_cm": 5.3473734855651855,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.09977927058935165
+    },
+    {
+      "case": "straight_69_1",
+      "actor": "prior",
+      "visible": [
+        0
+      ],
+      "seconds": 2.5,
+      "completed": false,
+      "error_cm": [
+        8.018134117126465,
+        8.702254295349121,
+        7.172001361846924,
+        10.52208137512207,
+        13.289710998535156
+      ],
+      "visible_error_cm": 8.018134117126465,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.06342224776744843
+    },
+    {
+      "case": "straight_69_2",
+      "actor": "prior",
+      "visible": [
+        0
+      ],
+      "seconds": 1.92,
+      "completed": false,
+      "error_cm": [
+        5.266732692718506,
+        12.493279457092285,
+        13.054210662841797,
+        9.537433624267578,
+        11.648930549621582
+      ],
+      "visible_error_cm": 5.266732692718506,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.06487520784139633
+    },
+    {
+      "case": "straight_69_3",
+      "actor": "prior",
+      "visible": [
+        0
+      ],
+      "seconds": 1.0,
+      "completed": false,
+      "error_cm": [
+        6.877901077270508,
+        7.297746658325195,
+        7.653690338134766,
+        6.472163677215576,
+        6.511664390563965
+      ],
+      "visible_error_cm": 6.877901077270508,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05940670892596245
+    },
+    {
+      "case": "straight_70_1",
+      "actor": "prior",
+      "visible": [
+        0
+      ],
+      "seconds": 1.64,
+      "completed": false,
+      "error_cm": [
+        9.105764389038086,
+        15.547283172607422,
+        7.41016149520874,
+        11.932491302490234,
+        9.468306541442871
+      ],
+      "visible_error_cm": 9.105764389038086,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.06245267763733864
+    },
+    {
+      "case": "straight_70_3",
+      "actor": "prior",
+      "visible": [
+        0
+      ],
+      "seconds": 1.48,
+      "completed": false,
+      "error_cm": [
+        6.341549396514893,
+        6.511332988739014,
+        6.335408687591553,
+        5.75267219543457,
+        8.865684509277344
+      ],
+      "visible_error_cm": 6.341549396514893,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05939468741416931
+    },
+    {
+      "case": "straight_70_4",
+      "actor": "prior",
+      "visible": [
+        0
+      ],
+      "seconds": 0.72,
+      "completed": false,
+      "error_cm": [
+        6.971215724945068,
+        7.994273662567139,
+        6.527128219604492,
+        8.764347076416016,
+        6.972671985626221
+      ],
+      "visible_error_cm": 6.971215724945068,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.0728934034705162
+    },
+    {
+      "case": "metatron_hold/left_-0.18",
+      "actor": "prior",
+      "visible": [
+        0
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        5.568681716918945,
+        9.30479621887207,
+        10.016289710998535,
+        2.5152666568756104,
+        2.3996362686157227
+      ],
+      "visible_error_cm": 5.568681716918945,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.06031061336398125
+    },
+    {
+      "case": "metatron_hold/left_+0.18",
+      "actor": "prior",
+      "visible": [
+        0
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        5.193652153015137,
+        13.962747573852539,
+        7.782179355621338,
+        2.546746015548706,
+        1.6281569004058838
+      ],
+      "visible_error_cm": 5.193652153015137,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05720040574669838
+    },
+    {
+      "case": "metatron_hold/right_-0.18",
+      "actor": "prior",
+      "visible": [
+        0
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        5.368885517120361,
+        10.154438018798828,
+        11.759047508239746,
+        2.024533987045288,
+        1.7680747509002686
+      ],
+      "visible_error_cm": 5.368885517120361,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.06318335980176926
+    },
+    {
+      "case": "metatron_hold/right_+0.18",
+      "actor": "prior",
+      "visible": [
+        0
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        4.082396030426025,
+        10.117827415466309,
+        6.1796417236328125,
+        2.0238265991210938,
+        2.0582637786865234
+      ],
+      "visible_error_cm": 4.082396030426025,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.06346199661493301
+    },
+    {
+      "case": "stand",
+      "actor": "prior",
+      "visible": [
+        3,
+        4
+      ],
+      "seconds": 0.16,
+      "completed": false,
+      "error_cm": [
+        2.749309539794922,
+        3.0145387649536133,
+        2.0710833072662354,
+        2.4470508098602295,
+        11.110654830932617
+      ],
+      "visible_error_cm": 6.778852820396423,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.15359961986541748
+    },
+    {
+      "case": "straight",
+      "actor": "prior",
+      "visible": [
+        3,
+        4
+      ],
+      "seconds": 1.36,
+      "completed": false,
+      "error_cm": [
+        6.536862373352051,
+        6.8266425132751465,
+        8.79553508758545,
+        10.746174812316895,
+        10.8715238571167
+      ],
+      "visible_error_cm": 10.808849334716797,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.06046898290514946
+    },
+    {
+      "case": "turn",
+      "actor": "prior",
+      "visible": [
+        3,
+        4
+      ],
+      "seconds": 0.94,
+      "completed": false,
+      "error_cm": [
+        4.701884746551514,
+        4.796686172485352,
+        7.213572978973389,
+        3.7264914512634277,
+        6.209862232208252
+      ],
+      "visible_error_cm": 4.96817684173584,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.052813176065683365
+    },
+    {
+      "case": "stand_recovery",
+      "actor": "prior",
+      "visible": [
+        3,
+        4
+      ],
+      "seconds": 1.6,
+      "completed": false,
+      "error_cm": [
+        5.493366241455078,
+        7.094052314758301,
+        8.75442123413086,
+        2.066406726837158,
+        5.694840431213379
+      ],
+      "visible_error_cm": 3.8806235790252686,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05554909631609917
+    },
+    {
+      "case": "turn_left",
+      "actor": "prior",
+      "visible": [
+        3,
+        4
+      ],
+      "seconds": 0.58,
+      "completed": false,
+      "error_cm": [
+        4.652329921722412,
+        5.292802810668945,
+        3.93804931640625,
+        8.565143585205078,
+        2.7996294498443604
+      ],
+      "visible_error_cm": 5.682386517524719,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.07122351229190826
+    },
+    {
+      "case": "sidewalk",
+      "actor": "prior",
+      "visible": [
+        3,
+        4
+      ],
+      "seconds": 0.34,
+      "completed": false,
+      "error_cm": [
+        5.652039051055908,
+        10.322117805480957,
+        5.657772064208984,
+        9.464444160461426,
+        5.247225284576416
+      ],
+      "visible_error_cm": 7.355834722518921,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.10334787517786026
+    },
+    {
+      "case": "straight_69_1",
+      "actor": "prior",
+      "visible": [
+        3,
+        4
+      ],
+      "seconds": 2.42,
+      "completed": false,
+      "error_cm": [
+        9.114564895629883,
+        8.415841102600098,
+        7.4823689460754395,
+        11.928544044494629,
+        10.119902610778809
+      ],
+      "visible_error_cm": 11.024223327636719,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05862223729491234
+    },
+    {
+      "case": "straight_69_2",
+      "actor": "prior",
+      "visible": [
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        8.703835487365723,
+        7.014253616333008,
+        6.443535804748535,
+        11.26530647277832,
+        6.60606575012207
+      ],
+      "visible_error_cm": 8.935686111450195,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.06143353506922722
+    },
+    {
+      "case": "straight_69_3",
+      "actor": "prior",
+      "visible": [
+        3,
+        4
+      ],
+      "seconds": 2.04,
+      "completed": false,
+      "error_cm": [
+        9.324880599975586,
+        10.17370319366455,
+        11.19292163848877,
+        14.370489120483398,
+        7.983980178833008
+      ],
+      "visible_error_cm": 11.177234649658203,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05775904282927513
+    },
+    {
+      "case": "straight_70_1",
+      "actor": "prior",
+      "visible": [
+        3,
+        4
+      ],
+      "seconds": 1.72,
+      "completed": false,
+      "error_cm": [
+        10.486310958862305,
+        15.772759437561035,
+        8.932686805725098,
+        11.208765029907227,
+        9.492232322692871
+      ],
+      "visible_error_cm": 10.350498676300049,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.06100751832127571
+    },
+    {
+      "case": "straight_70_3",
+      "actor": "prior",
+      "visible": [
+        3,
+        4
+      ],
+      "seconds": 1.68,
+      "completed": false,
+      "error_cm": [
+        5.888554096221924,
+        8.27517318725586,
+        5.6126708984375,
+        5.510272979736328,
+        10.71349048614502
+      ],
+      "visible_error_cm": 8.111881732940674,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05754292383790016
+    },
+    {
+      "case": "straight_70_4",
+      "actor": "prior",
+      "visible": [
+        3,
+        4
+      ],
+      "seconds": 0.74,
+      "completed": false,
+      "error_cm": [
+        6.859521865844727,
+        7.6798481941223145,
+        5.8082780838012695,
+        8.709833145141602,
+        6.358412265777588
+      ],
+      "visible_error_cm": 7.534122705459595,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.0706450566649437
+    },
+    {
+      "case": "metatron_hold/left_-0.18",
+      "actor": "prior",
+      "visible": [
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        6.119395732879639,
+        9.650471687316895,
+        9.549373626708984,
+        2.602725028991699,
+        2.4544806480407715
+      ],
+      "visible_error_cm": 2.5286028385162354,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05988266319036484
+    },
+    {
+      "case": "metatron_hold/left_+0.18",
+      "actor": "prior",
+      "visible": [
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        5.438358306884766,
+        16.178462982177734,
+        7.565864086151123,
+        2.13496994972229,
+        1.7690513134002686
+      ],
+      "visible_error_cm": 1.9520106315612793,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05889756232500076
+    },
+    {
+      "case": "metatron_hold/right_-0.18",
+      "actor": "prior",
+      "visible": [
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        6.117127418518066,
+        12.078393936157227,
+        13.671918869018555,
+        1.8168658018112183,
+        2.3646981716156006
+      ],
+      "visible_error_cm": 2.0907819867134094,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.06282525509595871
+    },
+    {
+      "case": "metatron_hold/right_+0.18",
+      "actor": "prior",
+      "visible": [
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        5.091795921325684,
+        12.783503532409668,
+        8.653288841247559,
+        1.909730076789856,
+        2.540658473968506
+      ],
+      "visible_error_cm": 2.225194275379181,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.062698133289814
+    },
+    {
+      "case": "stand",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 0.16,
+      "completed": false,
+      "error_cm": [
+        2.7480826377868652,
+        3.012600898742676,
+        2.0685012340545654,
+        2.4451029300689697,
+        11.125663757324219
+      ],
+      "visible_error_cm": 2.6097282568613687,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.15334972739219666
+    },
+    {
+      "case": "straight",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 1.04,
+      "completed": false,
+      "error_cm": [
+        5.618659973144531,
+        7.1559319496154785,
+        8.592032432556152,
+        10.006465911865234,
+        7.793909072875977
+      ],
+      "visible_error_cm": 7.122208118438721,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.06358303129673004
+    },
+    {
+      "case": "turn",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 0.96,
+      "completed": false,
+      "error_cm": [
+        4.072081089019775,
+        2.836016893386841,
+        6.593456268310547,
+        3.7878577709198,
+        6.659450054168701
+      ],
+      "visible_error_cm": 4.500518083572388,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05503389611840248
+    },
+    {
+      "case": "stand_recovery",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 1.58,
+      "completed": false,
+      "error_cm": [
+        5.804018974304199,
+        6.723338603973389,
+        10.089004516601562,
+        2.008145332336426,
+        5.475698947906494
+      ],
+      "visible_error_cm": 7.538787364959717,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05694405734539032
+    },
+    {
+      "case": "turn_left",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 0.56,
+      "completed": false,
+      "error_cm": [
+        5.251534938812256,
+        4.8814873695373535,
+        5.977703094482422,
+        7.973313808441162,
+        2.774399518966675
+      ],
+      "visible_error_cm": 5.370241800944011,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.06866860389709473
+    },
+    {
+      "case": "sidewalk",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 0.62,
+      "completed": false,
+      "error_cm": [
+        6.262279510498047,
+        12.903515815734863,
+        4.455235958099365,
+        11.743799209594727,
+        8.063966751098633
+      ],
+      "visible_error_cm": 7.873677094777425,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.09075875580310822
+    },
+    {
+      "case": "straight_69_1",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 0.72,
+      "completed": false,
+      "error_cm": [
+        3.0625877380371094,
+        4.064676284790039,
+        2.8534011840820312,
+        6.534054756164551,
+        8.505779266357422
+      ],
+      "visible_error_cm": 3.32688840230306,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.061773646622896194
+    },
+    {
+      "case": "straight_69_2",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 2.18,
+      "completed": false,
+      "error_cm": [
+        7.322405815124512,
+        11.548949241638184,
+        8.449104309082031,
+        13.199193954467773,
+        11.354549407958984
+      ],
+      "visible_error_cm": 9.106819788614908,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.06058725714683533
+    },
+    {
+      "case": "straight_69_3",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 1.16,
+      "completed": false,
+      "error_cm": [
+        7.283202648162842,
+        7.085531234741211,
+        8.561275482177734,
+        8.02764892578125,
+        7.14281702041626
+      ],
+      "visible_error_cm": 7.643336455027263,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05692346766591072
+    },
+    {
+      "case": "straight_70_1",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 1.58,
+      "completed": false,
+      "error_cm": [
+        4.833981037139893,
+        9.356972694396973,
+        4.452966690063477,
+        8.459673881530762,
+        9.98833179473877
+      ],
+      "visible_error_cm": 6.214640140533447,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.06137356907129288
+    },
+    {
+      "case": "straight_70_3",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 1.58,
+      "completed": false,
+      "error_cm": [
+        7.929712772369385,
+        6.076901435852051,
+        5.93561315536499,
+        10.460149765014648,
+        9.731163024902344
+      ],
+      "visible_error_cm": 6.647409121195476,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.0600401796400547
+    },
+    {
+      "case": "straight_70_4",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 0.72,
+      "completed": false,
+      "error_cm": [
+        6.896864414215088,
+        7.028223037719727,
+        6.179154872894287,
+        8.47961139678955,
+        6.512844085693359
+      ],
+      "visible_error_cm": 6.701414108276367,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.07163472473621368
+    },
+    {
+      "case": "metatron_hold/left_-0.18",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        5.879645347595215,
+        5.402700901031494,
+        8.21357536315918,
+        2.0296525955200195,
+        2.7469465732574463
+      ],
+      "visible_error_cm": 6.498640537261963,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.052447639405727386
+    },
+    {
+      "case": "metatron_hold/left_+0.18",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        6.187324047088623,
+        9.039834976196289,
+        9.156266212463379,
+        1.895094394683838,
+        2.888029098510742
+      ],
+      "visible_error_cm": 8.127808411916098,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05248028784990311
+    },
+    {
+      "case": "metatron_hold/right_-0.18",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        6.034413814544678,
+        5.661768436431885,
+        6.1272501945495605,
+        1.9220943450927734,
+        3.0860910415649414
+      ],
+      "visible_error_cm": 5.941144148508708,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05279414355754852
+    },
+    {
+      "case": "metatron_hold/right_+0.18",
+      "actor": "prior",
+      "visible": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        6.28952693939209,
+        6.610616683959961,
+        11.87502670288086,
+        1.7994894981384277,
+        3.397362470626831
+      ],
+      "visible_error_cm": 8.258390108744303,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05675597861409187
+    },
+    {
+      "case": "stand",
+      "actor": "prior",
+      "visible": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 0.16,
+      "completed": false,
+      "error_cm": [
+        2.752136707305908,
+        3.0288777351379395,
+        2.083071231842041,
+        2.4453094005584717,
+        11.171615600585938
+      ],
+      "visible_error_cm": 4.682218492031097,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.15327252447605133
+    },
+    {
+      "case": "straight",
+      "actor": "prior",
+      "visible": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 1.04,
+      "completed": false,
+      "error_cm": [
+        5.5432515144348145,
+        7.554135799407959,
+        8.368885040283203,
+        9.945597648620605,
+        8.043976783752441
+      ],
+      "visible_error_cm": 8.478148818016052,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.06291560083627701
+    },
+    {
+      "case": "turn",
+      "actor": "prior",
+      "visible": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        6.79876708984375,
+        8.250980377197266,
+        6.938920021057129,
+        9.34526252746582,
+        10.280776977539062
+      ],
+      "visible_error_cm": 8.70398497581482,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.060291387140750885
+    },
+    {
+      "case": "stand_recovery",
+      "actor": "prior",
+      "visible": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 1.7,
+      "completed": false,
+      "error_cm": [
+        6.22039794921875,
+        6.492619037628174,
+        10.205265998840332,
+        1.9872549772262573,
+        5.643540859222412
+      ],
+      "visible_error_cm": 6.082170218229294,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05581653490662575
+    },
+    {
+      "case": "turn_left",
+      "actor": "prior",
+      "visible": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 0.6,
+      "completed": false,
+      "error_cm": [
+        4.563252925872803,
+        5.273710250854492,
+        5.476823329925537,
+        8.951313972473145,
+        2.817983388900757
+      ],
+      "visible_error_cm": 5.629957735538483,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.07322685420513153
+    },
+    {
+      "case": "sidewalk",
+      "actor": "prior",
+      "visible": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 0.74,
+      "completed": false,
+      "error_cm": [
+        5.975697040557861,
+        13.180325508117676,
+        4.6170854568481445,
+        12.423166275024414,
+        8.380483627319336
+      ],
+      "visible_error_cm": 9.650265216827393,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.08383401483297348
+    },
+    {
+      "case": "straight_69_1",
+      "actor": "prior",
+      "visible": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 0.74,
+      "completed": false,
+      "error_cm": [
+        3.0294907093048096,
+        4.4092230796813965,
+        2.754413604736328,
+        6.560927391052246,
+        7.371737003326416
+      ],
+      "visible_error_cm": 5.274075269699097,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.0644085630774498
+    },
+    {
+      "case": "straight_69_2",
+      "actor": "prior",
+      "visible": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        6.648281097412109,
+        7.152819633483887,
+        7.5025153160095215,
+        10.377344131469727,
+        7.103773593902588
+      ],
+      "visible_error_cm": 8.03411316871643,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05708526074886322
+    },
+    {
+      "case": "straight_69_3",
+      "actor": "prior",
+      "visible": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 1.16,
+      "completed": false,
+      "error_cm": [
+        8.549628257751465,
+        8.542340278625488,
+        9.068462371826172,
+        7.412389278411865,
+        6.972606182098389
+      ],
+      "visible_error_cm": 7.9989495277404785,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05841672793030739
+    },
+    {
+      "case": "straight_70_1",
+      "actor": "prior",
+      "visible": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 1.52,
+      "completed": false,
+      "error_cm": [
+        6.745275497436523,
+        8.738219261169434,
+        4.7292799949646,
+        7.9767303466796875,
+        6.515369415283203
+      ],
+      "visible_error_cm": 6.989899754524231,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.06087448447942734
+    },
+    {
+      "case": "straight_70_3",
+      "actor": "prior",
+      "visible": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 1.68,
+      "completed": false,
+      "error_cm": [
+        7.3416924476623535,
+        6.530735492706299,
+        5.218935012817383,
+        8.679441452026367,
+        11.149042129516602
+      ],
+      "visible_error_cm": 7.894538521766663,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05873023346066475
+    },
+    {
+      "case": "straight_70_4",
+      "actor": "prior",
+      "visible": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 0.72,
+      "completed": false,
+      "error_cm": [
+        6.833513259887695,
+        6.547053813934326,
+        5.300972938537598,
+        8.583776473999023,
+        6.136388778686523
+      ],
+      "visible_error_cm": 6.642048001289368,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.07174564898014069
+    },
+    {
+      "case": "metatron_hold/left_-0.18",
+      "actor": "prior",
+      "visible": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        6.082164287567139,
+        6.841153144836426,
+        7.609190940856934,
+        2.0496976375579834,
+        2.765751838684082
+      ],
+      "visible_error_cm": 4.816448390483856,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05261179432272911
+    },
+    {
+      "case": "metatron_hold/left_+0.18",
+      "actor": "prior",
+      "visible": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        6.110902309417725,
+        12.408793449401855,
+        9.678610801696777,
+        1.9540935754776,
+        2.915381669998169
+      ],
+      "visible_error_cm": 6.7392198741436005,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05189048498868942
+    },
+    {
+      "case": "metatron_hold/right_-0.18",
+      "actor": "prior",
+      "visible": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        6.110940456390381,
+        7.254672050476074,
+        5.639848232269287,
+        1.9383176565170288,
+        3.1108510494232178
+      ],
+      "visible_error_cm": 4.485922247171402,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.05346483364701271
+    },
+    {
+      "case": "metatron_hold/right_+0.18",
+      "actor": "prior",
+      "visible": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "seconds": 3.0,
+      "completed": true,
+      "error_cm": [
+        6.360345840454102,
+        8.695648193359375,
+        11.652848243713379,
+        1.791592001914978,
+        3.454289197921753
+      ],
+      "visible_error_cm": 6.398594409227371,
+      "nonfoot_termination": false,
+      "target_delta_rms_rad": 0.055995598435401917
+    }
+  ]
+}

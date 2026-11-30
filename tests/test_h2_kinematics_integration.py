@@ -5,6 +5,8 @@ import os
 from pathlib import Path
 import sys
 
+from h2_metatron.asset_audit import resolve_asset_root
+
 import numpy as np
 import torch
 
@@ -20,18 +22,8 @@ from h2_metatron.style_contract import sample_style_plan
 
 
 def test_real_h2_kinematics_satisfies_sensor_contract() -> None:
-    asset_root = Path(
-        os.environ.get(
-            "XEE_TELEOP_RL_ROOT",
-            Path(__file__).resolve().parents[2] / "xee-teleop-rl",
-        )
-    ).resolve()
-    mjlab_root = asset_root / "rl_training" / "mjlab"
-    if not mjlab_root.is_dir():
-        raise FileNotFoundError(
-            "real H2 integration requires XEE_TELEOP_RL_ROOT or sibling xee-teleop-rl"
-        )
-
+    mjlab_root = resolve_asset_root() / "rl_training" / "mjlab"
+    os.environ["XEE_SUPERMIMIC_STANDALONE"] = "1"
     os.environ["XEE_SUPERMIMIC_EMBODIMENT"] = "h2"
     sys.path.insert(0, str(mjlab_root))
     try:
@@ -85,18 +77,8 @@ def test_real_h2_kinematics_satisfies_sensor_contract() -> None:
 
 
 def test_real_h2_motionlib_satisfies_unified_input_builder(tmp_path: Path) -> None:
-    asset_root = Path(
-        os.environ.get(
-            "XEE_TELEOP_RL_ROOT",
-            Path(__file__).resolve().parents[2] / "xee-teleop-rl",
-        )
-    ).resolve()
-    mjlab_root = asset_root / "rl_training" / "mjlab"
-    if not mjlab_root.is_dir():
-        raise FileNotFoundError(
-            "real H2 integration requires XEE_TELEOP_RL_ROOT or sibling xee-teleop-rl"
-        )
-
+    mjlab_root = resolve_asset_root() / "rl_training" / "mjlab"
+    os.environ["XEE_SUPERMIMIC_STANDALONE"] = "1"
     os.environ["XEE_SUPERMIMIC_EMBODIMENT"] = "h2"
     sys.path.insert(0, str(mjlab_root))
     try:

@@ -10,6 +10,8 @@ import os
 from pathlib import Path
 import re
 import signal
+import subprocess
+import sys
 import time
 from typing import Any
 
@@ -31,6 +33,14 @@ DEFAULT_WM = (
     / "artifacts/p4/metatron_world_model_v1/world_model_001900.pt"
 )
 CHECKPOINT_PATTERN = re.compile(r"model_(\d{6})\.pt$")
+
+
+def validate_checkpoint(checkpoint: Path) -> Path:
+    report = checkpoint.with_suffix(".full_five.json")
+    if not report.exists():
+        subprocess.run([sys.executable, "-m", "h2_metatron.evaluate", str(checkpoint),
+                        "--output", str(report)], check=True)
+    return report
 
 
 def _atomic_json(payload: dict[str, Any], path: Path) -> None:
@@ -67,11 +77,12 @@ def _latest_checkpoint(run_dir: Path) -> Path | None:
 def _training_contract(args: argparse.Namespace, base: dict[str, Any]) -> dict[str, Any]:
     wm = base["world_model_acceleration"]
     return {
-        "schema": "xee.h2-metatron.p5-run.v1",
+        **({"goal_frame": "initial_pelvis_support_fk_v1", "teacher_xy_feedback_gain": 3.0, "held_hand_recipe": "bilateral_wrist_dls_v1", "straight_recovery_envs": args.straight_recovery_envs, "held_hand_envs": max(1,args.num_envs//16)} if args.initial_pelvis else {}),
+        "schema": "xee.h2-metatron.p5-run.v2",
         "lineage": "h2_metatron_p5",
-        "label": "H2 Metatron P5 | 1024 env + WM4 | 正式训练",
+        "label": (f"H2 Metatron P5 | 初始骨盆 | {args.num_envs} MJLab" if args.initial_pelvis else f"H2 Metatron P5 v2 | {args.num_envs} env + WM{args.imagined_steps}"),
         "disposition": "formal_candidate",
-        "note": "Metatron prior/posterior student; SuperMimic 80k Teacher; real-anchored WM4.",
+        "note": ("SuperMimic 80k + XY feedback, sensor odometry, real MJLab." if args.initial_pelvis else "Metatron prior/posterior student; SuperMimic 80k Teacher; real-anchored WM4."),
         "target_updates": args.target_updates,
         "target_transitions": args.target_updates * args.num_envs * args.rollout_steps,
         "num_envs": args.num_envs,
@@ -91,8 +102,8 @@ def _training_contract(args: argparse.Namespace, base: dict[str, Any]) -> dict[s
         "motion_sha256": base["motion_data"]["sha256"],
         "motion_families_sha256": base["motion_data"]["families_sha256"],
         "action_sha256": base["action_contract"]["sha256"],
-        "world_model_sha256": wm["sha256"],
-        "world_model_checkpoint": str(args.world_model.resolve()),
+        "world_model_sha256": wm["sha256"] if args.imagined_steps else None,
+        "world_model_checkpoint": str(args.world_model.resolve()) if args.imagined_steps else None,
         "checkpoint_interval": args.save_interval,
         "resume_semantics": "update_boundary_environment_rebuilt",
         "physical_world_serialized": False,
@@ -103,7 +114,7 @@ def _training_contract(args: argparse.Namespace, base: dict[str, Any]) -> dict[s
 
 def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--run-name", default="h2_metatron_p5_wm4_seed42")
+    parser.add_argument("--run-name", default="h2_metatron_p5_v2_seed42")
     parser.add_argument("--target-updates", type=int, default=12820)
     parser.add_argument("--num-envs", type=int, default=1024)
     parser.add_argument("--rollout-steps", type=int, default=32)
@@ -124,6 +135,8 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--world-model", type=Path, default=DEFAULT_WM)
     parser.add_argument("--contract", type=Path, default=DEFAULT_CONTRACT)
     parser.add_argument("--runs-root", type=Path, default=REPOSITORY_ROOT / "runs")
+    parser.add_argument("--straight-recovery-envs", type=int, default=0)
+    parser.add_argument("--initial-pelvis", action="store_true")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--smoke", action="store_true")
     args = parser.parse_args()
@@ -138,8 +151,8 @@ def _parse_args() -> argparse.Namespace:
     if any(value <= 0 for value in positive):
         raise ValueError("P5 counts must be positive")
 
-    if not 1 <= args.imagined_steps <= 4:
-        raise ValueError("qualified P5 imagination is limited to 1-4 steps")
+    if not 0 <= args.imagined_steps <= 4:
+        raise ValueError("P5 imagination is limited to 0-4 steps")
 
     if args.smoke and not args.run_name.startswith("smoke"):
         raise ValueError("smoke runs must use a quarantined smoke* run name")
@@ -149,11 +162,17 @@ def _parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = _parse_args()
+    if args.initial_pelvis and args.imagined_steps:
+        raise ValueError("Initial-pelvis training requires real MJLab samples")
     base_contract = json.loads(args.contract.read_text(encoding="utf-8"))
     if not args.smoke and base_contract.get("long_training_allowed") is not True:
         raise RuntimeError("P5 long training gate is closed in config/contract.json")
 
     wm_contract = base_contract["world_model_acceleration"]
+    if args.imagined_steps and not args.smoke:
+        gate = json.loads((REPOSITORY_ROOT / wm_contract["independent_gate"]).read_text())
+        if gate["decision"] != "qualified_wm4" or gate["world_model_sha256"] != wm_contract["sha256"]:
+            raise ValueError("WM4 verification failed for the selected checkpoint")
     if args.imagined_steps > int(wm_contract["maximum_imagined_steps"]):
         raise ValueError("requested imagination exceeds the qualified WM contract")
 
@@ -199,17 +218,12 @@ def main() -> None:
         seed=args.seed,
         asset_root=args.asset_root,
         contract_path=args.contract,
+        initial_pelvis=args.initial_pelvis,
     )
-    world_model = H2WorldModel(
-        runtime,
-        args.world_model,
-        wm_contract["sha256"],
-    )
-    imagined = MetatronImaginedRollout(
-        runtime,
-        world_model,
-        max_steps=args.imagined_steps,
-    )
+    imagined = None
+    if args.imagined_steps:
+        world_model = H2WorldModel(runtime, args.world_model, wm_contract["sha256"])
+        imagined = MetatronImaginedRollout(runtime, world_model, max_steps=args.imagined_steps)
     completed = 0
     latest = _latest_checkpoint(run_dir)
     if args.resume:
@@ -234,6 +248,30 @@ def main() -> None:
             runtime_state=runtime.training_state(),
         )
         latest = initial
+
+    amendment = run_dir / "sampling_plan.json"
+    if args.straight_recovery_envs or amendment.exists():
+        from .general_validation import PANEL
+        from .straight_recovery import split_clips
+        train_clips, held_clips = split_clips(runtime.motion)
+        for name, suffix in PANEL.items():
+            if name != "straight":
+                clip, = [i for i, path in enumerate(runtime.motion.names) if path.endswith(suffix)]
+                held_clips.append(clip)
+        held_clips = sorted(set(held_clips))
+        if set(held_clips).intersection(train_clips):
+            raise ValueError("recovery clip in reserved validation split")
+        prior_plan = json.loads(amendment.read_text()) if amendment.exists() else {}
+        plan = dict(start_update=prior_plan.get("start_update", completed),
+                    recovery_envs=args.straight_recovery_envs,
+                    general_envs=args.num_envs - args.straight_recovery_envs,
+                    train_clips=[runtime.motion.names[i] for i in train_clips],
+                    reserved_clips=[runtime.motion.names[i] for i in held_clips],
+                    evaluation_interval=1000, correction_band_m=[.08, .25])
+        if prior_plan and prior_plan != plan:
+            raise ValueError("active general P5 sampling plan differs from persisted plan")
+        runtime.enable_straight_recovery(args.straight_recovery_envs, train_clips, held_clips)
+        _atomic_json(plan, amendment)
 
     if completed > args.target_updates:
         raise ValueError("checkpoint is beyond the configured terminal update")
@@ -265,19 +303,34 @@ def main() -> None:
     )
     last_checkpoint = latest
     initial_completed = completed
+    validation_report = None
     try:
+        if not args.smoke:
+            if args.straight_recovery_envs:
+                reports = sorted(run_dir.glob("evaluation_general_*.json"))
+                validation_report = reports[-1] if reports else None
+            else:
+                validation_report = validate_checkpoint(last_checkpoint)
         while completed < args.target_updates and not stop_requested:
             update_started = time.perf_counter()
             batches = []
             real_metrics: list[dict[str, float]] = []
+            targeted = 0
+            corrective = 0
             real_samples = 0
             imagined_samples = 0
             while real_samples + imagined_samples < samples_per_update:
                 batch, step_metrics = runtime.collect_step()
+                remaining = samples_per_update - real_samples - imagined_samples
+                if remaining < batch.expert_raw_action.shape[0]:
+                    batch = index_batch(batch, torch.arange(remaining, device=args.device))
                 batches.append(batch)
+                deviations = step_metrics.pop("straight_deviations", [])[:batch.expert_raw_action.shape[0]]
+                targeted += len(deviations)
+                corrective += sum(deviations)
                 real_metrics.append(step_metrics)
                 real_samples += batch.expert_raw_action.shape[0]
-                if real_samples + imagined_samples < samples_per_update:
+                if imagined is not None and real_samples + imagined_samples < samples_per_update:
                     imagined_batches, _ = imagined.collect()
                     batches.extend(imagined_batches)
                     imagined_samples += sum(
@@ -292,6 +345,11 @@ def main() -> None:
                     torch.arange(samples_per_update, device=args.device),
                 )
 
+            recovery_counts = dict(straight_real_samples=targeted, corrective_samples=corrective,
+                                   general_samples=samples_per_update-targeted)
+            if args.initial_pelvis:
+                holds = sum(row["held_hand_samples"] for row in real_metrics)
+                recovery_counts.update(held_hand_samples=holds, general_samples=samples_per_update-targeted-holds)
             update = supervised_update(
                 model,
                 optimizer,
@@ -332,6 +390,8 @@ def main() -> None:
                 "prior_posterior_action_rms": _mean(
                     real_metrics, "prior_posterior_action_rms"
                 ),
+                **({k: _mean(real_metrics, k) for k in ("five_point_estimation_error_cm", "estimated_five_point_tracking_error_cm")} if args.initial_pelvis else {}),
+                **recovery_counts,
                 **asdict(update),
             }
             _append_jsonl(metric, metrics_path)
@@ -350,6 +410,13 @@ def main() -> None:
                     contract=run_contract,
                     runtime_state=runtime.training_state(),
                 )
+                if not args.smoke and not stop_requested and (completed % 1000 == 0 or completed == args.target_updates):
+                    if args.straight_recovery_envs:
+                        validation_report = run_dir / f"evaluation_general_{completed:06d}.json"
+                        subprocess.run([sys.executable, "-m", "h2_metatron.general_validation",
+                                        str(last_checkpoint), "--output", str(validation_report)], check=True)
+                    else:
+                        validation_report = validate_checkpoint(last_checkpoint)
 
             elapsed = time.time() - started
             remaining = args.target_updates - completed
@@ -364,11 +431,12 @@ def main() -> None:
                     remaining * elapsed / max(process_updates, 1)
                 ),
                 "pid": os.getpid(),
-                "validation_state": "pending_fixed_mjlab_evaluator",
+                "validation_state": "evaluated" if validation_report else "not_evaluated",
+                "latest_validation": str(validation_report) if validation_report else None,
             }
             _atomic_json(status, status_path)
 
-        if stop_requested and completed % args.save_interval != 0:
+        if stop_requested and last_checkpoint != run_dir / f"model_{completed:06d}.pt":
             last_checkpoint = run_dir / f"model_{completed:06d}.pt"
             save_training_checkpoint(
                 last_checkpoint,

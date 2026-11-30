@@ -117,6 +117,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         if args.world_model_sha256 is not None
         else candidate["sha256"]
     )
+    torch.manual_seed(args.seed)
     model = MetatronStudent().to(args.device)
     runtime = H2MetatronMJLabRuntime(
         model,
@@ -207,6 +208,12 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         time.perf_counter() - started
     ) / args.benchmark_steps
     real_simulation_step_seconds = sum(simulation_seconds) / len(simulation_seconds)
+    # H2 engineering tolerances for anchored imagination (not policy accuracy).
+    limits = {"tracked_body_position_m": 0.02, "joint_position_rms_rad": 0.035,
+              "teacher_raw_action_rms": 0.15}
+    passed = all(str(h) in horizons and horizons[str(h)]["active_transitions"] > 0
+                 and all(horizons[str(h)][key] <= limit for key, limit in limits.items())
+                 for h in (1, 2, 4))
     report = {
         "schema": "xee.h2-metatron.p4-world-model-gate.v1",
         "scope": "existing aligned WM on exact Metatron real-rollout distribution",
@@ -222,7 +229,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "dynamics_speedup": real_simulation_step_seconds
             / world_model_step_seconds,
         },
-        "decision": "measurement_only_pending_threshold_review",
+        "seed": args.seed,
+        "limits": limits,
+        "decision": "qualified_wm4" if passed else "not_qualified_wm4",
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(

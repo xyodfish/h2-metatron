@@ -1,0 +1,38 @@
+{
+  "start_update": 0,
+  "recovery_envs": 128,
+  "general_envs": 896,
+  "train_clips": [
+    "/media/xiayu/xee-motion/motion_datasets/xee_h2_31_retarget_cache/WEIZMANN/66/Slow_StraightShort(1)_stageii.npz",
+    "/media/xiayu/xee-motion/motion_datasets/xee_h2_31_retarget_cache/WEIZMANN/66/Slow_StraightShort(3)_stageii.npz",
+    "/media/xiayu/xee-motion/motion_datasets/xee_h2_31_retarget_cache/WEIZMANN/68/Normal_StraightShort(2)_stageii.npz",
+    "/media/xiayu/xee-motion/motion_datasets/xee_h2_31_retarget_cache/WEIZMANN/66/Normal_StraightShort(2)_stageii.npz",
+    "/media/xiayu/xee-motion/motion_datasets/xee_h2_31_retarget_cache/WEIZMANN/66/Normal_StraightShort(3)_stageii.npz",
+    "/media/xiayu/xee-motion/motion_datasets/xee_h2_31_retarget_cache/WEIZMANN/68/Slow_StraightShort(1)_stageii.npz",
+    "/media/xiayu/xee-motion/motion_datasets/xee_h2_31_retarget_cache/WEIZMANN/68/Slow_StraightShort(2)_stageii.npz",
+    "/media/xiayu/xee-motion/motion_datasets/xee_h2_31_retarget_cache/WEIZMANN/67/Slow_StraightShort(2)_stageii.npz",
+    "/media/xiayu/xee-motion/motion_datasets/xee_h2_31_retarget_cache/WEIZMANN/66/Slow_StraightShort(2)_stageii.npz",
+    "/media/xiayu/xee-motion/motion_datasets/xee_h2_31_retarget_cache/WEIZMANN/68/Normal_StraightShort(3)_stageii.npz",
+    "/media/xiayu/xee-motion/motion_datasets/xee_h2_31_retarget_cache/WEIZMANN/67/Slow_StraightShort(3)_stageii.npz",
+    "/media/xiayu/xee-motion/motion_datasets/xee_h2_31_retarget_cache/WEIZMANN/68/Normal_StraightShort(1)_stageii.npz",
+    "/media/xiayu/xee-motion/motion_datasets/xee_h2_31_retarget_cache/WEIZMANN/67/Slow_StraightShort(1)_stageii.npz"
+  ],
+  "reserved_clips": [
+    "/media/xiayu/xee-motion/motion_datasets/xee_h2_31_retarget_cache/KIT/9/WalkInCounterClockwiseCircle03_stageii.npz",
+    "/media/xiayu/xee-motion/motion_datasets/xee_h2_31_retarget_cache/TCDHands/ExperimentDatabase/TPoseFingers_stageii.npz",
+    "/media/xiayu/xee-motion/motion_datasets/xee_h2_31_retarget_cache/WEIZMANN/69/Slow_StraightShort(1)_stageii.npz",
+    "/media/xiayu/xee-motion/motion_datasets/xee_h2_31_retarget_cache/ACCAD/Female1Walking_c3d/B10_-_walk_turn_left_(45)_stageii.npz",
+    "/media/xiayu/xee-motion/motion_datasets/xee_h2_31_retarget_cache/KIT/421/push_recovery_stand_back06_stageii.npz",
+    "/media/xiayu/xee-motion/motion_datasets/xee_h2_31_retarget_cache/Transitions/mazen_c3d/walksideways_walk_stageii.npz",
+    "/media/xiayu/xee-motion/motion_datasets/xee_h2_31_retarget_cache/WEIZMANN/69/Slow_StraightShort(2)_stageii.npz",
+    "/media/xiayu/xee-motion/motion_datasets/xee_h2_31_retarget_cache/WEIZMANN/70/Slow_StraightShort(1)_stageii.npz",
+    "/media/xiayu/xee-motion/motion_datasets/xee_h2_31_retarget_cache/WEIZMANN/70/Slow_StraightShort(3)_stageii.npz",
+    "/media/xiayu/xee-motion/motion_datasets/xee_h2_31_retarget_cache/WEIZMANN/70/Slow_StraightShort(4)_stageii.npz",
+    "/media/xiayu/xee-motion/motion_datasets/xee_h2_31_retarget_cache/WEIZMANN/69/Slow_StraightShort(3)_stageii.npz"
+  ],
+  "evaluation_interval": 1000,
+  "correction_band_m": [
+    0.08,
+    0.25
+  ]
+}

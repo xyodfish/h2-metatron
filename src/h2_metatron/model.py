@@ -271,11 +271,8 @@ class MetatronStudent(nn.Module):
             ),
             dim=1,
         )
-        always_valid = torch.ones(
-            current_state.shape[0],
-            1 + history_tokens.shape[1],
-            dtype=torch.bool,
-            device=current_state.device,
+        always_valid = current_state.new_ones(
+            (current_state.shape[0], 1 + history_tokens.shape[1]), dtype=torch.bool
         )
         valid = torch.cat(
             (

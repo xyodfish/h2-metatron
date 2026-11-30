@@ -16,7 +16,7 @@ import torch
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CONTRACT = REPOSITORY_ROOT / "config" / "contract.json"
-DEFAULT_ASSET_ROOT = REPOSITORY_ROOT.parent / "xee-teleop-rl"
+DEFAULT_ASSET_ROOT = REPOSITORY_ROOT / "runtime_deps"
 
 
 def resolve_asset_root(explicit: Path | None = None) -> Path:
@@ -161,6 +161,7 @@ def audit_h2_code(
         )
 
     os.environ["XEE_SUPERMIMIC_EMBODIMENT"] = "h2"
+    os.environ["XEE_SUPERMIMIC_STANDALONE"] = "1"
     mjlab_root = asset_root / "rl_training" / "mjlab"
     sys.path.insert(0, str(mjlab_root))
     try:
@@ -212,7 +213,7 @@ def gpu_evidence() -> dict[str, Any]:
     }
 
 
-def audit(contract_path: Path, asset_root: Path) -> dict[str, Any]:
+def audit(contract_path: Path, asset_root: Path, *, runtime_only: bool = False) -> dict[str, Any]:
     contract = json.loads(contract_path.read_text(encoding="utf-8"))
     require(
         contract.get("schema"),
@@ -223,6 +224,12 @@ def audit(contract_path: Path, asset_root: Path) -> dict[str, Any]:
     motion = audit_motion(asset_root, contract, joints)
     code_contract = audit_h2_code(asset_root, contract, joints)
     action = check_file(asset_root, contract["action_contract"])
+    if runtime_only:
+        alignment = check_file(asset_root, contract["motion_data"], "alignment_path")
+        require(json.loads(Path(alignment["path"]).read_text())["motion_sha256"],
+                motion["sha256"], "motion alignment")
+        return dict(teacher=teacher, motion_data=motion, alignment=alignment,
+                    h2_code_contract=code_contract, action_contract=action, gpu=gpu_evidence())
     baselines = {
         name: check_file(asset_root, spec)
         for name, spec in contract["baselines"].items()
@@ -251,8 +258,9 @@ def main() -> None:
     parser.add_argument("--contract", type=Path, default=DEFAULT_CONTRACT)
     parser.add_argument("--asset-root", type=Path)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--runtime-only", action="store_true")
     args = parser.parse_args()
-    result = audit(args.contract.resolve(), resolve_asset_root(args.asset_root))
+    result = audit(args.contract.resolve(), resolve_asset_root(args.asset_root), runtime_only=args.runtime_only)
     payload = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
     if args.output is None:
         print(payload, end="")
