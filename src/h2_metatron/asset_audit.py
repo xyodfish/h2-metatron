@@ -22,14 +22,14 @@ DEFAULT_ASSET_ROOT = REPOSITORY_ROOT / "runtime_deps"
 def resolve_asset_root(explicit: Path | None = None) -> Path:
     candidate = explicit
     if candidate is None:
-        configured = os.environ.get("XEE_TELEOP_RL_ROOT")
+        configured = os.environ.get("H2_METATRON_ASSET_ROOT")
         candidate = Path(configured) if configured else DEFAULT_ASSET_ROOT
 
     resolved = candidate.expanduser().resolve()
     if not (resolved / "rl_training" / "mjlab").is_dir():
         raise FileNotFoundError(
-            f"invalid xee-teleop-rl asset root: {resolved}; pass --asset-root or "
-            "set XEE_TELEOP_RL_ROOT"
+            f"invalid H2 runtime asset root: {resolved}; pass --asset-root or "
+            "set H2_METATRON_ASSET_ROOT"
         )
 
     return resolved

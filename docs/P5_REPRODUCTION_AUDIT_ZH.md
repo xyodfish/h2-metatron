@@ -19,7 +19,7 @@ ProtoMotions 提交 13de0cccd06f53ce5c9cf9ec7d1932c7da73610f 的 g1_student.py �
 
 **受控验证**。在平地，取六条动作，每条八个起始帧，共 48 个状态。固定 reference、关节、姿态、速度、上一动作和传感器噪声条件，将机器人沿世界 X 平移 0.30 m。用正式 80k 教师计算，两种情况下五点整体确实移动了 0.30 m，教师观察最大绝对差与 31 维原始动作最大绝对差均为 0。测试用重置式历史。由同一观察公式可知，将整段历史平移也不产生世界 XY 输入。这个结果只针对纯平移；真实走偏还可能伴随倾斜、速度和关节变化，教师可以对那些变化响应。未测量多少自然失败属于纯平移。
 
-[官方教师](https://github.com/NVlabs/ProtoMotions/blob/13de0cccd06f53ce5c9cf9ec7d1932c7da73610f/examples/experiments/metatron/g1_teacher.py) · [H2 参考目标](/home/xiayu/Workspace/xee-teleop-rl/rl_training/mjlab/src/tasks/supermimic/motion.py:299) · [H2 本体观察和奖励](/home/xiayu/Workspace/xee-teleop-rl/rl_training/mjlab/src/tasks/supermimic/mdp.py:525) · [实测 JSON](../artifacts/p6/teacher_translation_probe.json) · [P3 原生回放对齐](../artifacts/p3_smoke/report.json)
+[官方教师](https://github.com/NVlabs/ProtoMotions/blob/13de0cccd06f53ce5c9cf9ec7d1932c7da73610f/examples/experiments/metatron/g1_teacher.py) · [H2 参考目标](../runtime_deps/rl_training/mjlab/src/tasks/supermimic/motion.py#L299) · [H2 本体观察和奖励](../runtime_deps/rl_training/mjlab/src/tasks/supermimic/mdp.py#L525) · [实测 JSON](../artifacts/p6/teacher_translation_probe.json) · [P3 原生回放对齐](../artifacts/p3_smoke/report.json)
 
 ## 算法、观测与有效配置
 

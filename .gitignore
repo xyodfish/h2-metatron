@@ -17,3 +17,8 @@ MUJOCO_LOG.TXT
 /.h2-env/
 /runtime_deps/**/*.pt
 /runtime_deps/**/*.npz
+/runtime_deps/experiments/h2_supermimic_v1/H2_SUPERMIMIC_CONTACT_REPAIR_ACTION_BOUNDS.json
+/runtime_deps/experiments/h2_supermimic_v1/H2_SUPERMIMIC_CONTACT_REPAIR_GROUND_ALIGNMENT.json
+/runtime_deps/experiments/h2_supermimic_v1/derived/h2_supermimic_heldout_contact_repair_alignment_v1.json
+/runtime_deps/experiments/h2_supermimic_v1/derived/h2_supermimic_train_contact_repair_v1.families.json
+/runtime_deps/experiments/h2_supermimic_v1/derived/h2_supermimic_validation_contact_repair_alignment_v1.json

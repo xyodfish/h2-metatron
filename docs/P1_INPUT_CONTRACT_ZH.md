@@ -48,4 +48,4 @@ reward 或后续明确设计，不静默改变固定 posterior 结构。
 1. global/local/style/privileged future 均在这里按 clip end 截断；
 2. prior 与 posterior 使用不同 dataclass，prior 不发布 privileged 字段；
 3. 正式 H2 `MotionLib + Kinematics` 已通过小型 packed-clip 集成测试；
-4. 正式 3110 clip 数据仍只读保存在 `xee-teleop-rl`，测试不会生成候选训练资产。
+4. 正式 3110 clip 数据仍只读保存在 `runtime_deps/`，测试不会生成候选训练资产。

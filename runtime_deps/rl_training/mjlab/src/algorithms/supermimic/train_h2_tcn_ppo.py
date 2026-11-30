@@ -23,7 +23,7 @@ CONTACT_REWARD_INITIAL_SCALE = .10
 CONTACT_REWARD_FULL_ITERATION = 5_000
 MANIFEST_SHA256 = "f6c7a7b44dec78409c50fd87915bc7693cbc475f92fc486c60b82ea6a0d1a707"
 H2_SOURCE_DIR = Path(
-    "/home/xiayu/Workspace/xee-teleop-rl/rl_training/mjlab/logs/rsl_rl/"
+    Path(__file__).resolve().parents[3] / "logs/rsl_rl/"
     "h2_gmt_matched29_fast_recovery_v2/"
     "2026-10-28_10-14-27_matched29_fast_recovery_v2_narrow_"
     "from231500_to331500_seed42_resume277000"

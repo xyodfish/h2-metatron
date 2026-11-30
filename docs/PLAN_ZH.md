@@ -24,7 +24,7 @@
 
 - 固定官方ProtoMotions commit、SuperMimic 80k Teacher、3110条motion和动作合同；
 - 固定AnyBody Stage2 160k、Stage3 12k评估基线；
-- 所有大资产继续由`xee-teleop-rl`只读提供并进行hash校验。
+- 所有大资产继续由`runtime_deps/`只读提供并进行hash校验。
 
 ## P1：H2输入合同（完成）
 
